@@ -15,6 +15,7 @@ const COMMANDS = {
   'cloud-setup': { file: '../tools/cloud-setup.js', about: 'GitHub에서 매일 돌게 준비합니다' },
   'live-setup': { file: '../tools/live-setup.js', about: '"지금 소식 받기"의 준비를 안내하고 점검합니다' },
   live: { file: './live/index.js', about: '지금 소식을 만듭니다. GitHub가 부릅니다 (--preview)' },
+  programs: { file: './programs/cli.js', about: '청년 프로그램을 읽고 판정해 미리 봅니다 (--no-ai)' },
   vault: { file: '../tools/vault.js', about: '기록을 암호로 잠가 올리고 받습니다 (push, pull)' },
   clean: { file: '../tools/clean.js', about: '이 컴퓨터에서 키와 조건과 기록을 지웁니다' },
   eval: { file: '../eval/index.js', about: '지원금 판정을 시험 문제로 채점합니다' },

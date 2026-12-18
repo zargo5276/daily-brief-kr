@@ -1,7 +1,7 @@
 // 계획을 사람이 읽을 글로 바꾼다. 채널의 모양(카드, 블록, 글자 수)은 여기서 정하지 않는다.
 //
 // Message = {
-//   kind: 'daily' | 'list' | 'alert',
+//   kind: 'daily' | 'list' | 'programs' | 'alert',
 //   title, lead,                 lead는 첫 줄. 휴대폰 알림에서 이 줄만 읽어도 무슨 일인지 알아야 한다
 //   counts, aiLead,              짧은 채널이 쓰는 건수만 적은 첫 줄과 AI 소식 한 줄
 //   sections: [{tone: 'urgent'|'benefit'|'ai'|'note', title, lines, items: [{id, label, title, link, meta, note, shortWhen, check}], more}],
@@ -176,6 +176,50 @@ export function composeList(monthly, { link = null } = {}) {
   notes.push({ text: ORIGINAL, short: '' });
   const brief = { month, match: match.length, check: check.length, items: sections.flatMap((one) => one.items) };
   return { kind: 'list', title, lead: counts, counts, aiLead: '', sections, notes, link, brief };
+}
+
+// ---- 청년 프로그램 ----
+
+const PROGRAMS = { match: 30, check: 15 };
+
+function programItem(item, { withNote = true } = {}) {
+  const when = whenText({ deadline: item.deadline ? { date: item.deadline } : null, daysLeft: item.daysLeft });
+  const note = [item.summary, item.target && `대상: ${item.target}`, item.reason && `${item.verdict === 'check' ? '확인 필요: ' : ''}${item.reason}`]
+    .filter(hasText).map((part) => plainWords(part)).join(' / ');
+  return {
+    id: item.id,
+    title: clip(plainWords(item.title), 80),
+    link: item.link,
+    meta: [when, clip(plainWords(item.org || item.source || ''), 30), item.activity ? `활동 ${item.activity}` : ''].filter(Boolean),
+    note: withNote ? clip(note, 200) : '',
+    short: hasText(item.summary) ? clip(plainWords(item.summary), 40) : '',
+    daysLeft: item.daysLeft ?? null,
+    check: item.verdict === 'check',
+  };
+}
+
+// 청년 프로그램은 지원금과 따로 한 통으로 보낸다. 처음과 매월 1일에는 모집 중인 것 전부, 그 밖의 날에는 새로 올라온 것.
+export function composePrograms(programs, { link = null } = {}) {
+  const { match, check, mode, first, month } = programs;
+  const title = mode === 'new' ? '새 청년 프로그램' : first ? '지금 모집 중인 청년 프로그램' : `${Number(month.slice(5, 7))}월 모집 중인 청년 프로그램`;
+  const counts = `${title}: 조건 맞음 ${match.length}건, 확인 필요 ${check.length}건`;
+  const section = (name, list, limit) => ({
+    tone: 'program', title: `${name} ${list.length}건`, lines: [],
+    items: list.slice(0, limit).map((item) => programItem(item)), more: Math.max(0, list.length - limit),
+  });
+  const sections = [section('조건 맞음', match, PROGRAMS.match), section('확인 필요', check, PROGRAMS.check)].filter(({ items }) => items.length);
+  const also = (programs.elsewhere ?? []).map(({ name, url }) => ({ label: name, url }));
+  const notes = [{ text: ORIGINAL, short: '' }];
+  return {
+    kind: 'programs', title, date: programs.date ?? null, lead: counts, counts, aiLead: '', sections, notes, link,
+    also: also.length ? { text: '이곳의 정보도 확인해 보세요', links: also } : null,
+    brief: {
+      title: mode === 'new' ? '청년 프로그램' : title,
+      counts: `조건 맞음 ${match.length}건, 확인 필요 ${check.length}건`,
+      items: [...match, ...check].slice(0, 10).map((item) => programItem(item, { withNote: false })),
+      also: also.map(({ label }) => label.replace(/\(.*\)$/, '')),
+    },
+  };
 }
 
 export function composeAlert({ title, lines = [], link = null }) {

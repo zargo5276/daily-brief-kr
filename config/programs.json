@@ -1,0 +1,44 @@
+{
+  "_설명": [
+    "청년센터처럼 청년 프로그램(교육, 행사, 모임, 공모)의 모집 글을 올리는 사이트 목록입니다.",
+    "regions: 이 시·도에 사는 사람만 이 사이트를 읽습니다. 조건 파일의 finder.sido와 같은 정식 이름으로 적습니다.",
+    "kind: 읽는 법. dgjump(젊프), youth-center(청년센터 프로그램 목록), cafe24-gallery(카페24 갤러리 게시판), notice-list(공지 목록), gallery-notice(접수기간이 적힌 갤러리 공지)가 있습니다.",
+    "localOnly: 해외 서버(GitHub)에서는 열리지 않는 사이트입니다. GitHub에서 돌 때는 읽지 않고, 알림 끝에 '이곳의 정보도 확인해 보세요'와 함께 주소만 싣습니다.",
+    "카페24 게시판은 robots.txt가 쪽 넘김(page=)을 막아 첫 쪽만 읽습니다.",
+    "다니는 학교나 회사가 사는 곳과 다르면 조건 파일의 notes에 적어 주세요. 그 지역만 받는 프로그램도 맞음으로 봅니다."
+  ],
+  "sources": [
+    {
+      "id": "daegu-youth",
+      "name": "대구광역시청년센터",
+      "kind": "gallery-notice",
+      "regions": [
+        "대구광역시",
+        "경상북도"
+      ],
+      "url": "https://www.dgyouth.kr/board/notice.asp"
+    },
+    {
+      "id": "dgjump",
+      "name": "젊프(대구청년커뮤니티포털)",
+      "kind": "dgjump",
+      "regions": [
+        "대구광역시",
+        "경상북도"
+      ],
+      "localOnly": true,
+      "url": "https://www.dgjump.com/open_content/youth_recruiting/participation?search_flag=1"
+    },
+    {
+      "id": "dalseo-youth",
+      "name": "달서구 청년센터",
+      "kind": "youth-center",
+      "regions": [
+        "대구광역시",
+        "경상북도"
+      ],
+      "localOnly": true,
+      "url": "https://d-youth.or.kr/program?category1=1&pro_status=ongoing"
+    }
+  ]
+}

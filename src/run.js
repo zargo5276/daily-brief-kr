@@ -58,12 +58,22 @@ export function checkDue({ now, settings, only, openStore = openFileStore, chann
 const defaultModules = {
   collectBenefits: async (options) => (await import('./benefits/index.js')).collectBenefits(options),
   collectModels: async (options) => (await import('./models/index.js')).collectModels(options),
+  collectPrograms: async (options) => (await import('./programs/index.js')).collectProgramsDaily(options),
   saveModelsState: async (state) => (await import('./models/index.js')).saveModelsState(state),
   buildSite: async (options) => (await import('./site/index.js')).buildSite(options),
   loadNotify: () => import('./notify/index.js'),
 };
 
 const noBenefits = (status) => ({ status, items: [], excluded: [], questions: [], asOf: null });
+const noPrograms = (status) => ({ status, sources: [], items: [], closed: 0, elsewhere: [] });
+
+// 청년 프로그램은 사는 곳을 알아야 읽을 사이트를 고를 수 있다. 설정에 내 시·도의 사이트가 없으면 아무것도 읽지 않는다.
+function gatherPrograms({ loaded, claude, issues, now, openStore, modules, log }) {
+  if (!loaded.ready) return noPrograms('no-profile');
+  return issues.run('청년 프로그램', () => modules.collectPrograms({ profile: loaded.profile, claude, issues, now, openStore, log }), noPrograms('failed'), {
+    fix: '내일 다시 읽습니다.',
+  });
+}
 const PROFILE_FIX = 'profile.example.json을 복사해 이름을 profile.json으로 바꾸고 값을 내 것으로 고쳐 주세요. node src/cli.js open으로 여는 화면에서도 넣을 수 있습니다.';
 
 async function gatherBenefits({ loaded, settings, claude, issues, now, modules, log }) {
@@ -103,14 +113,15 @@ async function gather(context) {
   if (!force && reusable(latest, { now, mark })) {
     log.info('오늘 이미 모은 자료가 있어 그대로 씁니다.');
     for (const issue of latest.issues ?? []) issues.add(issue);
-    return { benefits: latest.benefits, models: latest.models };
+    return { benefits: latest.benefits, models: latest.models, programs: latest.programs ?? noPrograms('off') };
   }
 
-  const [benefits, models] = await Promise.all([
+  const [benefits, models, programs] = await Promise.all([
     gatherBenefits(context),
     issues.run('AI 소식', () => modules.collectModels({ settings, claude, issues, now }), { status: 'failed', news: [], digest: [], nextState: null }, {
       fix: '인터넷 연결을 확인하고 잠시 뒤 다시 실행해 주세요.',
     }),
+    gatherPrograms(context),
   ]);
 
   // 받지 못한 날에는 마지막으로 받은 목록을 날짜와 함께 보여 줄 수 있게 넘긴다. 알림에는 쓰지 않는다.
@@ -120,8 +131,8 @@ async function gather(context) {
 
   reportClaude({ claude, issues });
   for (const warning of takeStoreWarnings()) issues.add(warning);
-  store.set({ date: now.date, at: now.iso, label: now.label, mark, benefits, models, issues: issues.list });
-  return { benefits, models };
+  store.set({ date: now.date, at: now.iso, label: now.label, mark, benefits, models, programs, issues: issues.list });
+  return { benefits, models, programs };
 }
 
 function reportClaude({ claude, issues }) {
@@ -150,7 +161,7 @@ async function buildPages({ benefits, models, issues, settings, loaded, now, mod
 }
 
 // GitHub의 실행 기록은 남이 볼 수 있으므로 건수만 적는다.
-function summarize({ benefits, models, claude, pages, log }) {
+function summarize({ benefits, models, programs, claude, pages, log }) {
   const count = (verdict) => benefits.items.filter((item) => item.verdict === verdict).length;
   const pending = [...benefits.items, ...(benefits.excluded ?? [])].filter((item) => item.pending).length;
   const benefitLine = {
@@ -160,6 +171,11 @@ function summarize({ benefits, models, claude, pages, log }) {
     failed: '받지 못함',
   }[benefits.status] ?? benefits.status;
   log.info(`지원금: ${benefitLine}`);
+  if (programs?.status === 'ok' || programs?.status === 'failed') {
+    const count = (verdict) => programs.items.filter((item) => item.verdict === verdict).length;
+    const skipped = programs.elsewhere?.length ? `, 이 서버에서 열리지 않아 건너뛴 사이트 ${programs.elsewhere.length}곳` : '';
+    log.info(`청년 프로그램: ${programs.status === 'ok' ? `맞음 ${count('match')}건, 확인 필요 ${count('check')}건, 사이트 ${programs.sources.filter((one) => one.status === 'ok').length}곳 읽음${skipped}` : '받지 못함'}`);
+  }
   log.info(`AI 소식: ${models.status === 'failed' ? '모델 목록을 받지 못함, ' : ''}새 모델 ${models.newModels?.length ?? 0}개, 소식 ${models.news?.length ?? 0}건`);
   if (claude.usage?.calls) log.info(`AI 사용: 질문 ${claude.usage.calls}번, 입력 ${claude.usage.input.toLocaleString('ko-KR')}토큰, 출력 ${claude.usage.output.toLocaleString('ko-KR')}토큰`);
   if (pages.mine) log.info(`페이지: ${join(pages.mine, 'index.html')}`);
@@ -189,10 +205,10 @@ const STATUS_WORDS = {
   sent: '보냄', saved: '파일로 남김', unsure: '도착을 확인하지 못함', failed: '실패', blocked: '쉬는 중', already: '오늘 이미 보냄', off: '꺼져 있음', busy: '다른 실행이 보내는 중',
 };
 
-async function send(context, { benefits, models }) {
+async function send(context, { benefits, models, programs }) {
   const { settings, only, force, now, claude, issues, notify, openStore, modules, log } = context;
   const answer = await notify.sendNotifications({
-    settings, benefits, models, marks: openStore('marks', {}).get(), claude, notes: notesFrom(issues), only, force, now, openStore,
+    settings, benefits, models, programs, marks: openStore('marks', {}).get(), claude, notes: notesFrom(issues), only, force, now, openStore,
   });
   for (const { label, status, sent, reason, fix } of answer.results) {
     const line = `알림 ${label}: ${STATUS_WORDS[status] ?? status}${sent > 1 ? ` (${sent}통)` : ''}${reason ? ` - ${reason}` : ''}`;
@@ -268,20 +284,20 @@ export async function run(args = [], deps = {}) {
     const context = { ...options, settings, now, issues, loaded, claude, notify, openStore, modules, outDir, log };
     log.info(`${now.label} 소식을 만듭니다. AI는 ${claude.enabled ? `${settings.CLAUDE_MODEL}를 씁니다` : '쓰지 않습니다'}.`);
 
-    const { benefits, models } = await gather(context);
+    const { benefits, models, programs } = await gather(context);
     // 하나도 받지 못한 날에 빈 소식을 보내면 오늘 보낸 것으로 적혀, 인터넷이 돌아와도 다시 보내지 않는다.
     if (models.status === 'failed' && !models.news?.length && benefits.status !== 'ok') {
       throw new Error(`자료를 하나도 받지 못했습니다. ${issues.list[0] ? `${issues.list[0].name}: ${issues.list[0].reason}` : ''}`);
     }
     const pages = await buildPages({ ...context, benefits, models });
-    summarize({ benefits, models, claude, pages, log });
+    summarize({ benefits, models, programs, claude, pages, log });
 
     let code = EXIT.ok;
     if (options.noSend) {
       showPreview(notify.previewNotifications({
-        settings, benefits, models, marks: openStore('marks', {}).get(), claude, notes: notesFrom(issues), only: options.only, force: options.force, now, openStore,
+        settings, benefits, models, programs, marks: openStore('marks', {}).get(), claude, notes: notesFrom(issues), only: options.only, force: options.force, now, openStore,
       }), { log, env });
-    } else code = await send(context, { benefits, models });
+    } else code = await send(context, { benefits, models, programs });
     reportIssues(issues, log);
     return code;
   } catch (error) {

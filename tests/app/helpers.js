@@ -35,7 +35,9 @@ export async function openApp(t, { env = {}, deps = {}, home = tempDir(t) } = {}
     log, port: 0,
     deps: {
       http: { getJson: refuse('인터넷') }, inspect: refuse('Claude'), fetch: refuse('보내기'), kakaoLogin: refuse('카카오 로그인'), openFile: () => {},
-      modules: { collectBenefits: refuse('지원금 받기'), collectModels: refuse('소식 받기'), buildSite: async () => ({ files: [] }) }, ...deps,
+      ...deps,
+      // 청년 프로그램은 사이트를 읽으므로 늘 가짜로 둔다. 검사가 따로 준 모듈은 그 위에 얹는다.
+      modules: { collectBenefits: refuse('지원금 받기'), collectModels: refuse('소식 받기'), buildSite: async () => ({ files: [] }), collectPrograms: async () => ({ status: 'off', sources: [], items: [], closed: 0, elsewhere: [] }), ...deps.modules },
     },
   });
   t.after(() => app.stop());

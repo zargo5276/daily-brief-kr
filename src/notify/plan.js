@@ -9,6 +9,7 @@
 //   waitingSince  판정이 끝나지 않아 목록을 미루기 시작한 날
 //   seen          알린 지원금 {id: 자료에서 마지막으로 본 날}
 //   closed        마감을 알린 지원금 {id: 그때의 마감일}. 마감이 미뤄지면 다시 알린다
+//   programs      청년 프로그램 {seen: {id: 알린 날}, monthly: 목록을 마지막으로 보낸 달}. 지원금과 같은 방식이다
 import { daysBetween } from '../core/time.js';
 
 export const CLOSING_DAYS = 3;
@@ -56,10 +57,41 @@ const split = (items) => ({
   check: items.filter((item) => item.verdict === 'check'),
 });
 
-export function planNotifications({ benefits, models, state = {}, marks = {}, now, force = false }) {
+// 청년 프로그램: 처음이거나 달이 바뀌었으면 모집 중인 것 전부, 아니면 처음 보는 것만.
+const byProgramDeadline = (a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999');
+function planPrograms(programs, upkeep, today, month) {
+  if (programs?.status !== 'ok') return { programs: null, upkeep };
+  const kept = upkeep.programs ?? {};
+  const seen = {};
+  const present = new Set(programs.items.map((item) => item.id));
+  for (const [id, last] of Object.entries(kept.seen ?? {})) if (present.has(id) || daysBetween(last, today) <= FORGET_AFTER_DAYS) seen[id] = last;
+  const usable = programs.items
+    .filter((item) => item.verdict === 'match' || item.verdict === 'check')
+    .map((item) => ({ ...item, daysLeft: item.deadline ? daysBetween(today, item.deadline) : null }))
+    .sort(byProgramDeadline);
+  const list = kept.monthly !== month;
+  const chosen = list ? usable : usable.filter((item) => !(item.id in seen));
+  const next = { ...upkeep, programs: { ...kept, seen } };
+  if (!chosen.length) {
+    // 보낼 것이 없는 달의 목록은 보낸 것으로 친다. 그 달에 새로 나오는 것은 새 프로그램으로 알린다.
+    if (list) next.programs.monthly = month;
+    return { programs: null, upkeep: next };
+  }
+  return {
+    programs: { mode: list ? 'list' : 'new', first: !kept.monthly, month, date: today, match: chosen.filter((item) => item.verdict === 'match'), check: chosen.filter((item) => item.verdict === 'check'), elsewhere: programs.elsewhere ?? [] },
+    upkeep: next,
+  };
+}
+
+export function programRecords(programs) {
+  return { programSeen: [...programs.match, ...programs.check].map((item) => item.id), ...(programs.mode === 'list' ? { programMonthly: programs.month } : {}) };
+}
+
+export function planNotifications({ benefits, models, programs: programData = null, state = {}, marks = {}, now, force = false }) {
   const today = now.date;
   const month = now.month ?? today.slice(0, 7);
-  const upkeep = keepRecords(state, benefits, today);
+  const planned = planPrograms(programData, keepRecords(state, benefits, today), today, now.month ?? today.slice(0, 7));
+  const upkeep = planned.upkeep;
   const first = !upkeep.monthly;
 
   const daily = force || upkeep.lastDaily !== today
@@ -106,7 +138,7 @@ export function planNotifications({ benefits, models, state = {}, marks = {}, no
     closing = closing.map((item) => ({ ...item, isNew: !first && !(item.id in seen) }));
   }
 
-  const plan = { daily, newBenefits, closing, monthly, kept };
+  const plan = { daily, newBenefits, closing, monthly, programs: planned.programs, kept };
   let nextState = kept;
   for (const records of allRecords(plan)) nextState = applyRecords(nextState, records, today);
   return { ...plan, nextState };
@@ -137,6 +169,7 @@ function allRecords(plan) {
   const records = [];
   if (plan.daily || plan.newBenefits || plan.closing.length) records.push(dailyRecords(plan));
   if (plan.monthly) records.push(listRecords(plan.monthly, [], true));
+  if (plan.programs) records.push(programRecords(plan.programs));
   return records;
 }
 
@@ -147,6 +180,11 @@ export function applyRecords(state, records, today) {
   if (records.list) {
     const before = state.list?.month === records.list.month ? state.list.ids : [];
     next.list = { month: records.list.month, ids: [...before, ...records.list.ids] };
+  }
+  if (records.programSeen || records.programMonthly) {
+    next.programs = { ...state.programs, seen: { ...state.programs?.seen } };
+    for (const id of records.programSeen ?? []) next.programs.seen[id] = today;
+    if (records.programMonthly) next.programs.monthly = records.programMonthly;
   }
   if (records.monthly) {
     next.monthly = records.monthly;

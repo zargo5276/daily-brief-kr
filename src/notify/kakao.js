@@ -109,6 +109,12 @@ export function kakaoTexts(message) {
   if (message.kind === 'alert') return [alertText(message)];
   const brief = message.brief ?? {};
   const alerts = message.notes.filter((note) => !note.quiet && note.short).map((note) => [`- ${plainWords(note.short)}`]);
+  if (message.kind === 'programs') {
+    // 해외 서버에서 열리지 않아 읽지 못한 사이트는 이름만 적는다. 주소는 디스코드에 있다.
+    const also = brief.also?.length ? [[`- ${brief.also.join('·')}도 확인해 보세요`]] : [];
+    const day = dateTitle(message.date);
+    return [compose(`${day ? `${day} ` : ''}${brief.title}`, [[brief.counts]], { names: brief.items ?? [], alerts: also })];
+  }
   if (message.kind === 'list') {
     return [compose(`${brief.month ?? ''} 지원금`.trim(), [[`조건 맞음 ${brief.match ?? 0}건, 확인 필요 ${brief.check ?? 0}건`]], { names: brief.items ?? [], alerts, empty: '- 목록이 비어 있습니다.' })];
   }
@@ -139,7 +145,8 @@ function compose(title, groups, { names = [], alerts = [], empty = '' } = {}) {
   // 알림 줄은 자리를 먼저 맡아 두고, 소식과 이름은 남는 자리에 싣는다.
   const reserved = alerts.map((candidates) => candidates.find(fits)).filter(Boolean);
   for (const candidates of groups) add(candidates, reserved);
-  for (const item of names) add(nameForms(item.title).map((name) => `- ${name}${dday(item.daysLeft)}`), reserved);
+  // 제목이 한 줄에 들어가지 않으면 짧은 이름(청년 프로그램은 AI가 쓴 요약)을 쓴다.
+  for (const item of names) add([...nameForms(item.title), ...(item.short ? [plainWords(item.short)] : [])].map((name) => `- ${name}${dday(item.daysLeft)}`), reserved);
   for (const candidates of alerts) add(candidates);
   if (lines.length === head.length && empty) lines.push(empty);
   return lines.join('\n');

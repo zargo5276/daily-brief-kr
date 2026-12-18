@@ -7,9 +7,9 @@ import { openStore as openFileStore } from '../core/store.js';
 import { daysBetween, now as currentTime } from '../core/time.js';
 import { discord } from './discord.js';
 import { kakao } from './kakao.js';
-import { composeAlert, composeDaily, composeList } from './messages.js';
+import { composeAlert, composeDaily, composeList, composePrograms } from './messages.js';
 import { outbox, saveToOutbox } from './outbox.js';
-import { applyRecords, dailyRecords, listRecords, planNotifications } from './plan.js';
+import { applyRecords, dailyRecords, listRecords, planNotifications, programRecords } from './plan.js';
 import { dayLabel } from './text.js';
 
 export { planNotifications } from './plan.js';
@@ -93,6 +93,14 @@ function buildPages(channel, plan, { notes, link }) {
     rendered.forEach((page, index) => {
       const last = index === rendered.length - 1;
       pages.push({ ...page, lead: message.lead, records: listRecords(plan.monthly, page.ids, last) });
+    });
+  }
+  if (plan.programs) {
+    // 여러 쪽이면 마지막 쪽이 간 뒤에 적는다. 중간에 멈추면 다음 실행에서 처음부터 다시 보낸다.
+    const message = composePrograms(plan.programs, { link });
+    const rendered = channel.render(message);
+    rendered.forEach((page, index) => {
+      pages.push({ ...page, lead: message.lead, records: index === rendered.length - 1 ? programRecords(plan.programs) : {} });
     });
   }
   return pages;

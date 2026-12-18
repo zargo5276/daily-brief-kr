@@ -4,7 +4,7 @@ import { plainWords, webUrl } from './text.js';
 import { packLines } from './pack.js';
 
 const ADDRESS = /^https:\/\/(?:[a-z]+\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+\/?(?:\?[\w=&-]*)?$/i;
-const COLORS = { urgent: 0xc0392b, benefit: 0x0f766e, issue: 0x7c3aed, ai: 0x1e3a5f, news: 0x1e3a5f, note: 0x6b7280 };
+const COLORS = { urgent: 0xc0392b, benefit: 0x0f766e, program: 0xb45309, issue: 0x7c3aed, ai: 0x1e3a5f, news: 0x1e3a5f, note: 0x6b7280 };
 // 문서의 한도(카드 설명 4,096, 한 글의 카드 합 6,000)보다 조금 낮게 잡는다. SHARE는 카드 하나가 쓸 수 있는 몫이다.
 const LIST_PAGE = 3_900;
 const ALL_CARDS = 5_800;
@@ -59,7 +59,7 @@ function pageLink(message) {
 
 export function renderDiscord(message) {
   const lead = escapeDiscord(message.lead);
-  if (message.kind === 'list') return renderList(message, lead);
+  if (message.kind === 'list' || message.kind === 'programs') return renderList(message, lead);
 
   // 차례: 지원금과 AI 카드, 공식 소식, 알림. 알림 자리를 먼저 떼어 두고,
   // 공식 소식은 남은 자리에 들어가는 만큼 싣고 나머지는 다음 글로 이어 보낸다(빠지는 것이 없게).
@@ -111,10 +111,13 @@ function renderList(message, lead) {
   const pages = packLines(rows, { limit: LIST_PAGE, gap: '\n', groupGap: '\n\n' });
   const notes = message.notes.map((note) => escapeDiscord(note.text));
   while (notes.join('\n').length > SHARE.note) notes.pop();
+  // 읽지 못한 사이트의 주소. 링크는 escapeDiscord를 거치면 깨지므로 따로 붙인다.
+  if (message.also) notes.unshift(`${escapeDiscord(message.also.text)}: ${message.also.links.filter((one) => webUrl(one.url)).map((one) => linked(one.label, one.url)).join(' · ')}`);
+  const color = message.kind === 'programs' ? COLORS.program : COLORS.benefit;
   return pages.map((page, index) => {
     const isLast = index === pages.length - 1;
     const count = pages.length > 1 ? ` (${index + 1}/${pages.length})` : '';
-    const embeds = [{ title: message.title + count, description: page.text, color: COLORS.benefit }];
+    const embeds = [{ title: message.title + count, description: page.text, color }];
     if (isLast && notes.length) embeds.push({ description: notes.join('\n'), color: COLORS.note });
     return {
       body: payload(index === 0 ? lead + pageLink(message) : '', embeds),

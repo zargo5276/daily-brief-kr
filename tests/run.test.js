@@ -29,6 +29,7 @@ function setup(t, { at = '2026-12-17T07:00+09:00', env = {}, loaded = ready, ben
   const modules = {
     collectBenefits: async (options) => note('benefits', benefits(options)),
     collectModels: async (options) => note('models', models(options)),
+    collectPrograms: async () => ({ status: 'off', sources: [], items: [], closed: 0, elsewhere: [] }),
     saveModelsState: async () => note('commit'),
     buildSite: async (options) => { calls.push(`site:${options.mode}`); return site(options); },
     loadNotify: async () => ({
