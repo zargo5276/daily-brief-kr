@@ -21,7 +21,7 @@ import { addDays, now as koreaTime } from '../src/core/time.js';
 import { ToolError, askInTerminal, finish, isYes, runCommand } from './lib/common.js';
 import { main as vault } from './vault.js';
 
-export const SECRETS = ['DATA_GO_KR_KEY', 'AA_API_KEY', 'DISCORD_WEBHOOK_URL', 'SLACK_WEBHOOK_URL', 'KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET', 'STATE_KEY'];
+export const SECRETS = ['DATA_GO_KR_KEY', 'AA_API_KEY', 'DISCORD_WEBHOOK_URL', 'KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET', 'STATE_KEY'];
 export const VARIABLES = ['AI', 'CLAUDE_MODEL', 'PUBLISH', 'PAGES_BASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'];
 export const CLAUDE_SECRET = 'CLAUDE_CODE_OAUTH_TOKEN';
 const DEFAULT_NAME = 'my-daily-brief';
@@ -134,8 +134,8 @@ async function store(run, kind, name, value, repo) {
 function ensureChannel({ env, openStore }) {
   const has = (key) => Boolean(env[key]?.trim());
   const kakao = has('KAKAO_REST_API_KEY') && openStore('kakao-token', null).get()?.refreshToken;
-  if (has('DISCORD_WEBHOOK_URL') || has('SLACK_WEBHOOK_URL') || kakao) return;
-  throw new ToolError('알림을 받을 곳이 없습니다. GitHub에서 만든 글은 실행이 끝나면 사라집니다.', '.env에 디스코드, 슬랙, 카카오톡 가운데 하나를 넣은 뒤 다시 해 주세요. 카카오톡은 kakao-login까지 마쳐야 합니다.', 2);
+  if (has('DISCORD_WEBHOOK_URL') || kakao) return;
+  throw new ToolError('알림을 받을 곳이 없습니다. GitHub에서 만든 글은 실행이 끝나면 사라집니다.', '.env에 디스코드나 카카오톡을 넣은 뒤 다시 해 주세요. 카카오톡은 kakao-login까지 마쳐야 합니다.', 2);
 }
 
 function ensureStateKey({ env, log, dryRun, writeEnv }, repo, secretsThere) {
@@ -277,7 +277,7 @@ export async function main(args = [], deps = {}) {
     if (dryRun) return 0;
 
     log.info('');
-    log.ok('준비가 끝났습니다. 매일 아침 8시 23분쯤 시작해 9시 전에 보냅니다. GitHub가 바쁘면 늦어질 수 있습니다.');
+    log.ok('준비가 끝났습니다. 매일 아침 7시 53분쯤 시작해 9시 전에 보냅니다. GitHub가 바쁘면 늦어질 수 있습니다.');
     log.info(`지금 시험하기(보내지 않음): gh workflow run daily.yml --repo ${repo} -f mode=test`);
     log.info(`실행 기록 보기: https://github.com/${repo}/actions`);
     log.info('조건을 고친 뒤에는 node src/cli.js vault push 로 올려 주세요.');

@@ -28,17 +28,15 @@ export function channelsOf(settings) {
   const loggedIn = Boolean(settings.KAKAO_REST_API_KEY) && Boolean(openStore(TOKEN_STORE, {}).get()?.refreshToken);
   return [
     { channel: 'discord', label: '디스코드', set: Boolean(settings.DISCORD_WEBHOOK_URL), ready: Boolean(settings.DISCORD_WEBHOOK_URL) },
-    { channel: 'slack', label: '슬랙', set: Boolean(settings.SLACK_WEBHOOK_URL), ready: Boolean(settings.SLACK_WEBHOOK_URL) },
     { channel: 'kakao', label: '카카오톡', set: Boolean(settings.KAKAO_REST_API_KEY), ready: loggedIn },
   ];
 }
 
-const CHANNEL_KEYS = { discord: 'DISCORD_WEBHOOK_URL', slack: 'SLACK_WEBHOOK_URL' };
+const CHANNEL_KEYS = { discord: 'DISCORD_WEBHOOK_URL' };
 // 거절된 값마다 다음에 할 일이 하나씩 생긴다. 앞의 것부터 보인다.
 const REFIX = {
   DATA_GO_KR_KEY: { view: 'setup/benefits', title: '공공데이터포털 키를 다시 넣어 주세요', button: '키 다시 넣기' },
   DISCORD_WEBHOOK_URL: { view: 'setup/channels', title: '디스코드 주소를 다시 넣어 주세요', button: '주소 다시 넣기' },
-  SLACK_WEBHOOK_URL: { view: 'setup/channels', title: '슬랙 주소를 다시 넣어 주세요', button: '주소 다시 넣기' },
   AI: { view: 'setup/ai', title: 'Claude Code의 설치와 로그인을 봐 주세요', button: 'AI 설정 보기' },
   AA_API_KEY: { view: 'setup/scores', title: `${KEY_GUIDE.AA_API_KEY.short}를 다시 넣어 주세요`, button: '키 다시 넣기' },
 };

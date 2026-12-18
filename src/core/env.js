@@ -67,13 +67,6 @@ export const ENV_SPEC = Object.freeze([
     check: matches(/^https:\/\/(?:[a-z]+\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+/i, '디스코드 웹후크 주소의 모양이 아닙니다.'),
   },
   {
-    key: 'SLACK_WEBHOOK_URL', group: '알림', secret: true, label: '슬랙 채널 주소(웹후크)',
-    howto: '슬랙 앱을 만들고 Incoming Webhooks를 켠 뒤 채널을 골라 주소를 복사합니다.',
-    url: 'https://api.slack.com/apps',
-    whenEmpty: '슬랙으로 보내지 않습니다.',
-    check: matches(/^https:\/\/hooks\.slack(?:-gov)?\.com\/(?:services|workflows|triggers)\/\S+/i, '슬랙 웹후크 주소의 모양이 아닙니다.'),
-  },
-  {
     key: 'KAKAO_REST_API_KEY', group: '알림', secret: true, label: '카카오 REST API 키',
     howto: '카카오 개발자 사이트에서 앱을 만들고 REST API 키를 복사합니다. 넣은 뒤 node src/cli.js kakao-login으로 한 번 로그인합니다.',
     url: 'https://developers.kakao.com/console/app',

@@ -154,7 +154,7 @@ async function send(url, body, contentType, opts) {
   const headers = { ...(contentType ? { 'Content-Type': contentType } : {}), ...opts.headers };
   const response = await request(url, { ...opts, method: opts.method ?? 'POST', body, headers });
   const text = response.text();
-  // 슬랙은 JSON이 아니라 ok라는 글자를, 디스코드는 빈 답을 돌려주기도 한다.
+  // 디스코드는 빈 답을 돌려주기도 한다.
   return text === '' ? null : parseJson(text) ?? text;
 }
 

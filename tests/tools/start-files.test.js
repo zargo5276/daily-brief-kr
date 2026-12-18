@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { ROOT } from '../../src/core/paths.js';
 import { SECRETS, VARIABLES } from '../../tools/cloud-setup.js';
@@ -37,9 +37,18 @@ test('.bat은 영어만 쓰고 줄 끝이 CRLF, 셸 파일은 LF이다', () => {
 });
 
 // src/cli.js를 받은 인자를 되돌려 주는 것으로 바꾼 사본에서 실제로 실행한다.
+// Node 22의 cpSync는 Windows에서 한글과 &가 든 경로로 복사하다 멈추거나 잘못 복사한다. 파일을 하나씩 복사한다.
+function copyTree(from, to) {
+  mkdirSync(to, { recursive: true });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    if (entry.isDirectory()) copyTree(join(from, entry.name), join(to, entry.name));
+    else copyFileSync(join(from, entry.name), join(to, entry.name));
+  }
+}
+
 function copyStart(t) {
   const root = join(tempDir(t), '내 폴더 (1) & 시험');
-  cpSync(START, join(root, 'start'), { recursive: true });
+  copyTree(START, join(root, 'start'));
   mkdirSync(join(root, 'src'));
   writeFileSync(join(root, 'package.json'), '{"type":"module"}');
   writeFileSync(join(root, 'src', 'cli.js'), "console.log('받은 명령: ' + process.argv.slice(2).join(' ')); process.exitCode = process.argv[2] === 'doctor' ? 2 : 0;");

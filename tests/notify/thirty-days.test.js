@@ -20,7 +20,7 @@ const CATALOG = [
   { n: 12, from: 0, judged: 4 }, // 첫날에는 판정하지 못함
   { n: 13, from: 0, mark: 0 }, // 이미 신청함
   { n: 14, from: 2 }, { n: 15, from: 2, verdict: 'check' },
-  { n: 16, from: 5 }, // 슬랙이 실패한 날
+  { n: 16, from: 5 }, // 디스코드가 첫 실행에 실패한 날
   { n: 17, from: 8 }, // 실행하지 않은 날
   { n: 18, from: 10 }, // 자료를 받지 못한 날
   { n: 19, from: 12, date: dateOf(14) }, // 새로 찾았는데 마감이 임박
@@ -30,7 +30,7 @@ const CATALOG = [
   { n: 23, from: 24, date: dateOf(27), mark: 25 }, // 알린 뒤 신청함
 ];
 const SKIPPED = 8; // 컴퓨터를 켜지 않은 날. 3번 지원금의 마감 사흘 전이기도 하다
-const SLACK_FAILS = 5;
+const DISCORD_FAILS = 5;
 const NO_DATA = 10;
 const KAKAO_DOWN = 18;
 const DISCORD_SILENT = 21;
@@ -47,8 +47,7 @@ function catalogOn(n) {
 
 // 받은 글을 사람이 읽듯 나눈다: 어느 묶음에 어떤 이름이 있는지.
 function readPost({ channel, body }) {
-  const text = channel === 'kakao' ? body.text : channel === 'slack'
-    ? body.blocks.map((block) => block.text?.text ?? '').join('\n')
+  const text = channel === 'kakao' ? body.text
     : [body.content, ...body.embeds.map((embed) => `${embed.title}\n${embed.description}`)].join('\n');
   const names = text.match(/가상지원\d\d호/g) ?? [];
   if (/^(지금 신청할 수 있는 지원금|\d+월 지원금 목록|\d+월 지원금\n)/.test(text)) return { kind: 'list', names: [...new Set(names)] };
@@ -72,7 +71,7 @@ test('30일 동안 빠지거나 두 번 간 알림이 없다', async () => {
   let dayNo = 0;
   let round = 0;
   const server = await fakeMessengers((channel) => {
-    if (channel === 'slack' && dayNo === SLACK_FAILS && round === 0) return { status: 500, body: 'server_error' };
+    if (channel === 'discord' && dayNo === DISCORD_FAILS && round === 0) return { status: 500, body: { message: 'server_error' } };
     if (channel === 'kakao' && dayNo === KAKAO_DOWN) return { status: 500, body: { msg: 'internal', code: -1 } };
     if (channel === 'discord' && dayNo === DISCORD_SILENT) return 'drop';
     return undefined;
@@ -123,7 +122,7 @@ test('30일 동안 빠지거나 두 번 간 알림이 없다', async () => {
   assert.equal(sum('kakao', 'freshCount'), discordDaily.reduce((total, post) => total + post.fresh.length, 0), 'kakao: 새 지원금 건수의 합');
   assert.equal(sum('kakao', 'closingCount'), discordDaily.reduce((total, post) => total + post.closing.length, 0), 'kakao: 마감 건수의 합');
 
-  for (const channel of ['kakao', 'slack', 'discord']) {
+  for (const channel of ['kakao', 'discord']) {
     const mine = posts.filter((post) => post.channel === channel);
     const days = Array.from({ length: 30 }, (_, n) => n).filter((n) => n !== SKIPPED && !(channel === 'kakao' && n === KAKAO_DOWN));
     const daily = mine.filter((post) => post.kind === 'daily' && post.ai);
@@ -158,7 +157,10 @@ test('30일 동안 빠지거나 두 번 간 알림이 없다', async () => {
     assert.equal(when(5), 17, `${channel}: 마감 3일 전`);
     assert.equal(when(3), 9, `${channel}: 사흘 전에 쉬었으면 이틀 전에 알린다`);
   }
-  assert.equal(posts.find((post) => post.channel === 'slack' && post.dayNo === SLACK_FAILS).round, 1);
+  // 디스코드가 첫 실행에 실패한 날: 그날 두 번째 실행에서 한 번만 가고, 카카오톡은 첫 실행에 간 뒤 다시 가지 않는다.
+  const roundsOn = (channel) => [...new Set(posts.filter((post) => post.channel === channel && post.dayNo === DISCORD_FAILS).map((post) => post.round))];
+  assert.deepEqual(roundsOn('discord'), [1]);
+  assert.deepEqual(roundsOn('kakao'), [0]);
   assert.ok(posts.find((post) => post.channel === 'discord' && post.dayNo === DISCORD_SILENT + 1).notes.includes('도착했는지 확인하지 못했습니다'));
   assert.ok(posts.some((post) => post.channel !== 'kakao' && post.dayNo === KAKAO_DOWN && post.notes.includes('카카오톡으로 보내지 못했습니다')));
 });

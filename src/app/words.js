@@ -3,7 +3,7 @@ import { withParticle } from '../site/layout.js';
 import { KEY_GUIDE } from './guide.js';
 
 const nameOf = (key) => KEY_GUIDE[key]?.short ?? key;
-const KEY = '((?:DATA_GO|AA|DISCORD|SLACK|KAKAO|CLAUDE|PAGES|SUPABASE)_[A-Z_]*[A-Z])';
+const KEY = '((?:DATA_GO|AA|DISCORD|KAKAO|CLAUDE|PAGES|SUPABASE)_[A-Z_]*[A-Z])';
 
 const RULES = [
   [new RegExp(`새로 만들고 \\.env의 ${KEY}[을를] 바꿔 주세요`, 'g'), () => '새로 만든 뒤 "다른 값 넣기"를 눌러 새 주소를 넣어 주세요'],

@@ -10,7 +10,7 @@ import { captureLog, tempDir } from './core/helpers.js';
 
 const SECRETS = {
   DATA_GO_KR_KEY: 'secret-data-key-0123456789', AA_API_KEY: 'secret-aa-key-0123', DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/123/secret-discord',
-  SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/T0/B0/secretslack',
+  KAKAO_REST_API_KEY: '0123456789abcdef0123456789abcdef',
 };
 const ready = { profile: emptyProfile(), errors: [], warnings: [], missing: false, broken: false, sample: false, ready: true };
 const signedIn = async () => ({ installed: true, version: '2.1.348', loggedIn: true, expiresAt: '2027-01-14T00:00:00Z', reason: '', fix: '' });
@@ -35,11 +35,14 @@ test('첫 실행: 아무것도 없어도 고칠 것이 아니라 켤 수 있는 
 });
 
 test('키의 값을 보여 주지 않는다', async (t) => {
-  const { code, text } = await doctor(t, { env: { AI: 'claude', ...SECRETS }, loadProfile: () => ready });
+  // 카카오톡은 로그인해 둔 것으로 둔다. 토큰도 화면에 나오면 안 된다.
+  const kakaoToken = { accessToken: 'secret-access-token', refreshToken: 'secret-refresh-token' };
+  const signedInKakao = (name, fallback) => (name === 'kakao-token' ? { get: () => kakaoToken, set: () => {} } : { get: () => structuredClone(fallback), set: () => {} });
+  const { code, text } = await doctor(t, { env: { AI: 'claude', ...SECRETS }, loadProfile: () => ready, openStore: signedInKakao });
   assert.equal(code, 0, text);
-  for (const value of Object.values(SECRETS)) assert.ok(!text.includes(value));
+  for (const value of [...Object.values(SECRETS), ...Object.values(kakaoToken)]) assert.ok(!text.includes(value));
   assert.ok(!/secret/.test(text));
-  assert.match(text, /알림 보내기: 디스코드, 슬랙/);
+  assert.match(text, /알림 보내기: 디스코드, 카카오톡/);
   assert.match(text, /\[켜짐\] 내 조건에 맞는 지원금/);
 });
 
@@ -99,8 +102,10 @@ test('--online: 접속해 보고 막힌 곳을 알리며, 글을 보내지 않�
   assert.equal(code, 1);
   assert.match(text, /모델 2개/);
   assert.match(text, /보조금24\): 키를 받아들이지 않았습니다/);
-  assert.match(text, /슬랙 채널: 글을 보내지 않고는/);
-  assert.ok(!calls.some((url) => url.includes('slack')));
+  // 디스코드는 웹후크 주소를 읽기만 한다(http에는 읽는 함수만 있어 글을 보낼 수 없다). 카카오톡에는 묻지 않는다.
+  assert.match(text, /디스코드 채널: 주소가 살아 있습니다/);
+  assert.ok(calls.includes(SECRETS.DISCORD_WEBHOOK_URL));
+  assert.ok(!calls.some((url) => url.includes('kakao')));
   assert.ok(!text.includes('secret'));
 });
 

@@ -18,6 +18,7 @@ afterEach(() => {
 });
 
 const discordOnly = () => settingsWith({ DISCORD_WEBHOOK_URL: SECRETS.DISCORD_WEBHOOK_URL });
+const kakaoOnly = () => settingsWith({ KAKAO_REST_API_KEY: SECRETS.KAKAO_REST_API_KEY, KAKAO_CLIENT_SECRET: SECRETS.KAKAO_CLIENT_SECRET });
 async function start(answer) {
   server = await fakeMessengers(answer);
   const waits = [];
@@ -31,34 +32,36 @@ async function start(answer) {
 const statuses = (result) => Object.fromEntries(result.results.map((item) => [item.channel, item.status]));
 const noSecrets = (value) => {
   const text = typeof value === 'string' ? value : JSON.stringify(value);
-  for (const secret of [...Object.values(SECRETS), 'sample-Discord_webhook-part', 'sampleSlackWebhookPart', 'sample-access-token', 'sample-refresh-token']) {
+  for (const secret of [...Object.values(SECRETS), 'sample-Discord_webhook-part', 'sample-access-token', 'sample-refresh-token']) {
     assert.ok(!text.includes(secret), '비밀 값이 글에 들어 있다');
   }
 };
 
-test('세 채널에 보내고, 같은 날 다시 실행하면 보내지 않는다', async () => {
+test('두 채널에 보내고, 같은 날 다시 실행하면 보내지 않는다', async () => {
   const { run, stores } = await start();
-  assert.deepEqual(statuses(await run()), { kakao: 'sent', slack: 'sent', discord: 'sent' });
+  assert.deepEqual(statuses(await run()), { kakao: 'sent', discord: 'sent' });
   const before = server.got.length;
   const again = await run();
-  assert.deepEqual(statuses(again), { kakao: 'already', slack: 'already', discord: 'already' });
+  assert.deepEqual(statuses(again), { kakao: 'already', discord: 'already' });
   assert.equal(again.delivered, true);
   assert.equal(server.got.length, before);
   assert.deepEqual(channelsDue({ settings: allChannels(), now: day(today), openStore: stores.openStore }), []);
-  assert.deepEqual(channelsDue({ settings: allChannels(), now: day('2026-12-18'), openStore: stores.openStore }), ['kakao', 'slack', 'discord']);
+  assert.deepEqual(channelsDue({ settings: allChannels(), now: day('2026-12-18'), openStore: stores.openStore }), ['kakao', 'discord']);
   assert.equal(server.of('discord')[0].url.searchParams.get('wait'), 'true');
 });
 
 test('한 채널이 실패해도 나머지는 가고, 다음 실행은 실패한 채널만 보낸다', async () => {
   let down = true;
-  const { run, stores } = await start((channel) => (channel === 'slack' && down ? { status: 500, body: 'server_error' } : undefined));
+  const { run, stores } = await start((channel) => (channel === 'kakao' && down ? { status: 500, body: { msg: 'server_error', code: -1 } } : undefined));
   const first = await run();
-  assert.deepEqual(statuses(first), { kakao: 'sent', slack: 'failed', discord: 'sent' });
-  assert.match(server.of('discord')[0].body.embeds.at(-1).description, /슬랙으로 보내지 못했습니다/);
-  assert.deepEqual(channelsDue({ settings: allChannels(), now: day(today), openStore: stores.openStore }), ['slack']);
+  assert.deepEqual(statuses(first), { kakao: 'failed', discord: 'sent' });
+  assert.match(server.of('discord')[0].body.embeds.at(-1).description, /카카오톡으로 보내지 못했습니다/);
+  assert.deepEqual(channelsDue({ settings: allChannels(), now: day(today), openStore: stores.openStore }), ['kakao']);
+  const failedTries = server.of('kakao').length;
   down = false;
-  assert.deepEqual(statuses(await run()), { kakao: 'already', slack: 'sent', discord: 'already' });
-  assert.equal(server.of('kakao').length, 2);
+  assert.deepEqual(statuses(await run()), { kakao: 'sent', discord: 'already' });
+  assert.equal(server.of('kakao').filter((item) => item.ok).length, 2);
+  assert.equal(server.of('kakao').length, failedTries + 2);
   assert.equal(server.of('discord').length, 2); // 첫날은 매일 소식과 목록 두 통
   noSecrets(first);
 });
@@ -75,12 +78,13 @@ test('하루에 다섯 번 실패하면 그날은 그만둔다', async () => {
 test('429는 시키는 만큼 기다렸다가 한 번만 들어가게 다시 보낸다', async () => {
   const { run, waits } = await start((channel, _, n) => {
     if (channel === 'discord' && n === 1) return { status: 429, body: { message: 'rate limited', retry_after: 1.25, global: false } };
-    if (channel === 'slack' && n === 1) return { status: 429, headers: { 'Retry-After': '3' }, body: 'rate_limited' };
+    if (channel === 'kakao' && n === 1) return { status: 429, headers: { 'Retry-After': '3' }, body: 'rate_limited' };
     return undefined;
   });
-  assert.deepEqual(statuses(await run()), { kakao: 'sent', slack: 'sent', discord: 'sent' });
+  assert.deepEqual(statuses(await run()), { kakao: 'sent', discord: 'sent' });
   assert.ok(waits.includes(1250) && waits.includes(3000), waits.join());
   assert.equal(server.of('discord').filter((item) => item.ok).length, 2);
+  assert.equal(server.of('kakao').filter((item) => item.ok).length, 2);
 });
 
 test('너무 오래 기다리라고 하면 다음 실행으로 미룬다', async () => {
@@ -109,10 +113,10 @@ test('받은 뒤 연결이 끊긴 글은 다시 보내지 않고, 남긴 파일�
 });
 
 test('답이 늦어 끊은 글도 다시 보내지 않는다', async () => {
-  const { run } = await start((channel) => (channel === 'slack' ? 'silent' : undefined));
-  const result = await run({ settings: settingsWith({ SLACK_WEBHOOK_URL: SECRETS.SLACK_WEBHOOK_URL }), timeoutMs: 500 });
-  assert.equal(statuses(result).slack, 'unsure');
-  assert.equal(server.of('slack').length, 1);
+  const { run } = await start((channel) => (channel === 'kakao' ? 'silent' : undefined));
+  const result = await run({ settings: kakaoOnly(), timeoutMs: 500 });
+  assert.equal(statuses(result).kakao, 'unsure');
+  assert.equal(server.of('kakao').length, 1);
 });
 
 test('보내는 도중에 프로그램이 꺼졌으면 다음 실행이 그 글을 다시 보내지 않는다', async () => {
@@ -159,7 +163,7 @@ test('없어진 웹후크에는 주소를 바꿀 때까지 다시 보내지 않�
   const first = await run();
   assert.equal(statuses(first).discord, 'failed');
   assert.equal(server.of('discord').length, 1);
-  const alerts = () => [...server.of('kakao'), ...server.of('slack')].filter((item) => JSON.stringify(item.body).includes('디스코드로 보내지 못했습니다')).length;
+  const alerts = () => server.of('kakao').filter((item) => JSON.stringify(item.body).includes('디스코드로 보내지 못했습니다')).length;
   assert.equal(alerts(), 1);
   assert.equal(statuses(await run({ now: day('2026-12-18') })).discord, 'blocked');
   assert.equal(server.of('discord').length, 1);
@@ -181,7 +185,7 @@ test('상대가 주소와 토큰을 되돌려 주며 실패해도 어디에도 �
   const echo = `${Object.values(SECRETS).join(' ')} sample-access-token-r1 sample-refresh-token-1`;
   const { run, stores } = await start((channel) => (channel === 'token' ? undefined : { status: 400, body: { message: echo, msg: echo, code: -1 } }));
   const result = await run();
-  assert.deepEqual(statuses(result), { kakao: 'failed', slack: 'failed', discord: 'failed' });
+  assert.deepEqual(statuses(result), { kakao: 'failed', discord: 'failed' });
   noSecrets(result);
   noSecrets(stores.files.get('notify'));
 });
@@ -227,7 +231,7 @@ test('카카오 로그인이 끊기면 다른 채널에 할 일을 알리고, �
     ? { status: 400, body: { error: 'invalid_grant', error_code: 'KOE322', error_description: 'expired_or_invalid_refresh_token' } } : undefined));
   const first = await run();
   assert.equal(statuses(first).kakao, 'failed');
-  assert.match(JSON.stringify(server.of('slack')[0].body), /kakao-login을 두 번 눌러 다시 로그인/);
+  assert.match(JSON.stringify(server.of('discord')[0].body), /kakao-login을 두 번 눌러 다시 로그인/);
   assert.equal(statuses(await run({ now: day('2026-12-18') })).kakao, 'blocked');
   assert.equal(server.of('token').length, 1);
   expired = false;
@@ -240,9 +244,9 @@ test('카카오 로그인의 남은 기간이 짧으면 다른 채널에 단계�
   const warned = [];
   stores.files.set('kakao-token', { ...TOKEN, refreshExpiresAt: '2027-01-01T00:00:00.000Z' });
   for (let n = 17; n <= 31; n += 1) {
-    const before = server.of('slack').length;
+    const before = server.of('discord').length;
     await run({ now: day(`2026-12-${n}`), at: () => Date.parse(`2026-12-${n}T00:00:00Z`) });
-    const texts = JSON.stringify(server.of('slack').slice(before).map((item) => item.body));
+    const texts = JSON.stringify(server.of('discord').slice(before).map((item) => item.body));
     if (texts.includes('카카오 로그인이')) warned.push(n);
   }
   assert.deepEqual(warned, [18, 25, 29, 31]);
@@ -264,16 +268,16 @@ test('로그인하지 않은 카카오는 조용히 쉬고, 보낼 곳이 없으
 
 test('나중에 더한 채널은 새 지원금이 아니라 목록으로 시작한다', async () => {
   const { run } = await start();
-  await run({ settings: discordOnly() });
-  await run({ settings: settingsWith({ DISCORD_WEBHOOK_URL: SECRETS.DISCORD_WEBHOOK_URL, SLACK_WEBHOOK_URL: SECRETS.SLACK_WEBHOOK_URL }), now: day('2026-12-18') });
-  assert.match(server.of('slack')[1].body.text, /^지금 신청할 수 있는 지원금/);
+  await run({ settings: kakaoOnly() });
+  await run({ settings: allChannels(), now: day('2026-12-18') });
+  assert.match(server.of('discord')[1].body.content, /^지금 신청할 수 있는 지원금/);
 });
 
 test('미리 보기는 보내거나 적지 않는다', async () => {
   const { stores } = await start();
   const before = structuredClone([...stores.files]);
   const parts = previewNotifications({ settings: allChannels(), benefits: benefitsOf([benefit(1)]), models: modelsOf(today), now: day(today), openStore: stores.openStore });
-  assert.deepEqual(parts.map((item) => item.channel), ['kakao', 'slack', 'discord']);
+  assert.deepEqual(parts.map((item) => item.channel), ['kakao', 'discord']);
   assert.ok(parts.every((item) => item.parts.length === 2 && item.parts[0].length > 0));
   assert.deepEqual([...stores.files], before);
   assert.equal(server.got.length, 0);
@@ -281,7 +285,7 @@ test('미리 보기는 보내거나 적지 않는다', async () => {
 
 test('한 채널만 골라 보낼 수 있고, 설정하지 않은 채널이면 이유를 돌려준다', async () => {
   const { run } = await start();
-  assert.deepEqual(statuses(await run({ only: 'slack' })), { slack: 'sent' });
+  assert.deepEqual(statuses(await run({ only: 'kakao' })), { kakao: 'sent' });
   const result = await run({ only: 'discord', settings: settingsWith({}) });
   assert.deepEqual(statuses(result), { discord: 'off' });
   assert.equal(result.delivered, false);
@@ -309,7 +313,7 @@ test('연결 시험은 한 통만 보내고 알린 기록을 바꾸지 않는다
   assert.deepEqual(await sendTest({ ...options, channel: 'kakao' }), { ok: true });
   assert.equal(server.of('kakao').length, 1);
   assert.equal(stores.files.has('notify'), false);
-  assert.equal((await sendTest({ settings: settingsWith({}), channel: 'slack' })).ok, false);
+  assert.equal((await sendTest({ settings: settingsWith({}), channel: 'discord' })).ok, false);
 });
 
 test('실제 파일에 적고, 다른 실행이 보내는 중이면 보내지 않는다', async () => {

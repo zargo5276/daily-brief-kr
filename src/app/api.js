@@ -133,7 +133,7 @@ export function createApi({ deps = {}, onQuit = () => {} } = {}) {
     lastTest.set(channel, Date.now());
     const result = await (await loadNotify()).sendTest({ settings, channel, ...(deps.fetch ? { fetch: deps.fetch } : {}) });
     // 주소를 바꾸라는 답이면 그 주소가 통하지 않는 것이다.
-    const key = { discord: 'DISCORD_WEBHOOK_URL', slack: 'SLACK_WEBHOOK_URL' }[channel];
+    const key = { discord: 'DISCORD_WEBHOOK_URL' }[channel];
     const fix = forScreen(result.fix);
     const change = !result.ok && Boolean(key) && String(result.fix).includes(key);
     if (change) recordCheck(key, settings[key], { result: 'rejected', text: result.reason, fix });

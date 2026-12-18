@@ -4,7 +4,6 @@ import { cardSize, escapeDiscord, renderDiscord } from '../../src/notify/discord
 import { discordChannelLink, renderKakao } from '../../src/notify/kakao.js';
 import { composeDaily, composeList } from '../../src/notify/messages.js';
 import { renderText } from '../../src/notify/outbox.js';
-import { escapeSlack, renderSlack } from '../../src/notify/slack.js';
 import { benefit, hasBrokenEmoji, modelsOf } from './helpers.js';
 
 const today = '2026-12-17';
@@ -25,18 +24,6 @@ function checkDiscord(pages) {
     }
     assert.ok(body.content || body.embeds.length);
     assert.deepEqual(body.allowed_mentions, { parse: [] });
-  }
-}
-
-function checkSlack(pages) {
-  for (const { body } of pages) {
-    assert.ok(body.blocks.length <= 50);
-    assert.ok(body.text.length > 0 && body.text.length <= 4_000);
-    for (const block of body.blocks) {
-      if (block.type === 'section') assert.ok(block.text.text.length >= 1 && block.text.text.length <= 3_000);
-      if (block.type === 'header') assert.ok(block.text.text.length >= 1 && block.text.text.length <= 150);
-      assert.ok(!hasBrokenEmoji(JSON.stringify(block)));
-    }
   }
 }
 
@@ -66,12 +53,10 @@ test('글이 아무리 길고 많아도 채널마다의 한도를 지킨다', ()
   ]) {
     const message = composeDaily(plan, { notes });
     checkDiscord(renderDiscord(message));
-    checkSlack(renderSlack(message));
     checkKakao(renderKakao(message));
   }
   const list = composeList({ month: '2026-12', first: false, resumed: false, pending: 3, ...group(many(300, over), many(50, over, 500)) });
   checkDiscord(renderDiscord(list));
-  checkSlack(renderSlack(list));
   checkKakao(renderKakao(list));
 });
 
@@ -82,14 +67,12 @@ test('이달의 목록은 돈이 되는 것부터 정한 수만큼 싣고, 나�
   assert.match(message.lead, /맞는 것 59건\(돈이 되는 것 20건\), 확인할 것 47건/);
   assert.match(message.notes[0].text, /서비스와 대출 7건, 견학과 안내 9건은 결과 페이지에/);
   const shown = [...match.slice(0, 12), ...match.slice(20, 28), ...check.slice(0, 8)];
-  for (const render of [renderDiscord, renderSlack]) {
-    const pages = render(message);
-    const text = links(pages);
-    assert.deepEqual(pages.flatMap((page) => page.ids), shown.map((item) => item.id));
-    for (const rest of [8, 22, 32]) assert.ok(text.includes(`그 밖에 ${rest}건`), String(rest));
-    assert.ok(!text.includes('견학 사업'));
-    assert.equal(text.split('원문을 확인해 주세요').length - 1, 1);
-  }
+  const pages = renderDiscord(message);
+  const text = links(pages);
+  assert.deepEqual(pages.flatMap((page) => page.ids), shown.map((item) => item.id));
+  for (const rest of [8, 22, 32]) assert.ok(text.includes(`그 밖에 ${rest}건`), String(rest));
+  assert.ok(!text.includes('견학 사업'));
+  assert.equal(text.split('원문을 확인해 주세요').length - 1, 1);
 });
 
 test('자료 글의 호출, 꾸밈, 링크 문법이 작동하지 않는다', () => {
@@ -103,19 +86,11 @@ test('자료 글의 호출, 꾸밈, 링크 문법이 작동하지 않는다', ()
   assert.ok(!card.includes('https://bad.example'));
   assert.equal(escapeDiscord('1. 첫째'), '1\\. 첫째');
   assert.equal(escapeDiscord('# 제목'), '\\# 제목');
-
-  const { body } = renderSlack(message)[0];
-  const text = JSON.stringify(body);
-  assert.ok(!text.includes('<!channel>') && !text.includes('<@123>') && !text.includes('https://bad.example'));
-  assert.ok(text.includes('&lt;!channel&gt;'));
-  assert.ok(body.blocks.filter((block) => block.type === 'section').every((block) => block.text.verbatim === true));
-  assert.equal(escapeSlack('1월~3월 SWE_bench _기울임_'), '1월∼3월 SWE_bench ˍ기울임ˍ');
 });
 
 test('파일 주소는 링크가 되지 않는다', () => {
   const message = composeDaily({ daily, newBenefits: group([benefit(1, { link: 'file:///C:/page.html' })]), closing: [] });
   assert.ok(!links(renderDiscord(message)).includes('file:'));
-  assert.ok(!links(renderSlack(message)).includes('file:'));
 });
 
 test('첫 줄만 읽어도 건수와 가장 급한 것을 안다', () => {
@@ -123,7 +98,6 @@ test('첫 줄만 읽어도 건수와 가장 급한 것을 안다', () => {
   const message = composeDaily({ daily, newBenefits: group([benefit(2)], [benefit(3, { verdict: 'check' })]), closing });
   const expected = '곧 마감 1건, 새 지원금 2건: 청년월세 지원 (3일 남음)';
   assert.equal(renderDiscord(message)[0].body.content, expected);
-  assert.equal(renderSlack(message)[0].body.text, expected);
   const [ai, money] = renderKakao(message).map((page) => page.body.text.split('\n'));
   assert.equal(ai[0], '12월 17일 AI 브리핑');
   assert.deepEqual(money.slice(0, 4), ['12월 17일 지원금', '', '곧 마감 1건, 새 지원금 2건', '- 청년월세 지원 (D-3)']);
@@ -226,7 +200,6 @@ test('AI 소식을 받지 못해도 글은 나간다', () => {
   for (const models of [null, undefined, {}, { status: 'failed', digest: [], news: null }]) {
     const message = composeDaily({ daily: { ...daily, models }, newBenefits: null, closing: [] });
     checkDiscord(renderDiscord(message));
-    checkSlack(renderSlack(message));
     assert.match(checkKakao(renderKakao(message)), /받지 못했습니다/);
   }
 });

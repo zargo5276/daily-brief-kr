@@ -14,6 +14,7 @@ const FORGET_DAYS = 60;
 const SHOW_WITHOUT_DEADLINE = 30; // 마감일을 못 찾은 글은 올라온 지 이만큼까지만 보인다
 const BODIES_PER_DAY = 20;
 const REST_MS = 300;
+const MAX_PAGES = 8; // pageUrl이 있는 게시판은 14일 안의 글이 이어지는 동안 이만큼까지 넘겨 본다
 const BODY_MAX = 1_500;
 const BODY_MIN = 30; // 이보다 짧으면 본문이 그림이나 첨부로만 있는 글이다
 
@@ -247,6 +248,17 @@ async function readBoard(board, record, { http, issues, today, words, sleep }) {
     return;
   }
   delete record.blocked;
+  // 하루에 한 쪽보다 많이 올라오는 게시판은 다음 쪽도 본다. 쪽 끝의 글이 14일보다 오래되면 멈춘다.
+  if (board.pageUrl && posts.length) {
+    const seen = new Set(posts.map((post) => post.key));
+    for (let number = 2; number <= MAX_PAGES && posts.at(-1).date >= addDays(today.date, -RECENT_DAYS); number += 1) {
+      await sleep(REST_MS);
+      const more = readBoardList(await http.getText(board.pageUrl.replace('{page}', String(number))), board).filter((post) => !seen.has(post.key));
+      if (!more.length) break;
+      more.forEach((post) => seen.add(post.key));
+      posts.push(...more);
+    }
+  }
   if (!posts.length) {
     issues.add({ name: board.name, reason: '글을 하나도 읽지 못했습니다. 게시판의 모양이 바뀐 것 같습니다.', fix: '브라우저로 게시판을 열어 보고, config/boards.json의 주소와 칸 이름(columns)을 고쳐 주세요.' });
     return;

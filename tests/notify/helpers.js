@@ -1,4 +1,4 @@
-// 알림 검사가 함께 쓰는 지어낸 자료와, 메신저 세 곳을 흉내 내는 로컬 서버. 바깥으로는 아무것도 보내지 않는다.
+// 알림 검사가 함께 쓰는 지어낸 자료와, 메신저 두 곳(디스코드, 카카오톡)을 흉내 내는 로컬 서버. 바깥으로는 아무것도 보내지 않는다.
 import { createServer } from 'node:http';
 import { readSettings } from '../../src/core/env.js';
 import { addDays, now } from '../../src/core/time.js';
@@ -6,7 +6,6 @@ import { addDays, now } from '../../src/core/time.js';
 // 실제로 없는 주소와 키다. 글자 모양만 맞췄다.
 export const SECRETS = {
   DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1234567890/sample-Discord_webhook-part',
-  SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/T00000000/B00000000/sampleSlackWebhookPart',
   KAKAO_REST_API_KEY: '0123456789abcdef0123456789abcdef',
   KAKAO_CLIENT_SECRET: 'sampleKakaoClientSecretValue',
 };
@@ -60,7 +59,7 @@ export function modelsOf(date, over = {}) {
 // fetch가 열지 않는 포트(옛 서비스의 번호). 남는 번호를 받다 보면 가끔 걸린다.
 export const BLOCKED_PORTS = new Set([1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080]);
 
-// 디스코드, 슬랙, 카카오를 흉내 낸다. answer(channel, body, n)가 값을 돌려주면 그대로 답하고, 'drop'이면 받고 나서 끊는다.
+// 디스코드와 카카오를 흉내 낸다. answer(channel, body, n)가 값을 돌려주면 그대로 답하고, 'drop'이면 받고 나서 끊는다.
 export async function fakeMessengers(answer = () => undefined) {
   const got = [];
   let refreshes = 0;
@@ -70,7 +69,7 @@ export async function fakeMessengers(answer = () => undefined) {
     const raw = Buffer.concat(chunks).toString('utf8');
     const url = new URL(request.url, 'http://local');
     const host = request.headers['x-original-host'];
-    const channel = host === 'kauth.kakao.com' ? 'token' : host === 'kapi.kakao.com' ? 'kakao' : host === 'hooks.slack.com' ? 'slack' : 'discord';
+    const channel = host === 'kauth.kakao.com' ? 'token' : host === 'kapi.kakao.com' ? 'kakao' : 'discord';
     // 카카오톡 단추에 걸 채널 주소를 웹후크 주소로 묻는 요청. 보낸 글이 아니므로 세지 않는다.
     if (request.method === 'GET' && channel === 'discord') {
       response.setHeader('Content-Type', 'application/json');
@@ -89,7 +88,6 @@ export async function fakeMessengers(answer = () => undefined) {
       return response.end(typeof custom.body === 'string' ? custom.body : JSON.stringify(custom.body ?? {}));
     }
     entry.ok = true;
-    if (channel === 'slack') return response.end('ok');
     response.setHeader('Content-Type', 'application/json');
     if (channel === 'token') {
       refreshes += 1;

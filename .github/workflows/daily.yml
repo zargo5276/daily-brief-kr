@@ -4,11 +4,11 @@ name: 매일 소식
 
 on:
   schedule:
-    # 9시 전에 받도록 8시 23분에 시작한다. 정각에는 예약이 몰려 늦어지거나 빠지므로 어중간한 분에 둔다.
-    - cron: '23 8 * * *'
+    # 9시 전에 받도록 7시 53분에 시작한다. 정각에는 예약이 몰려 늦어지거나 빠지므로 어중간한 분에 둔다.
+    - cron: '53 7 * * *'
       timezone: 'Asia/Seoul'
     # 앞의 것이 빠지거나 실패한 날을 위한 두 번째. 이미 보냈으면 프로그램이 알아서 쉰다.
-    - cron: '47 8 * * *'
+    - cron: '23 8 * * *'
       timezone: 'Asia/Seoul'
   workflow_dispatch:
     inputs:
@@ -91,7 +91,6 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           AA_API_KEY: ${{ secrets.AA_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
           KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
           PUBLISH: ${{ vars.PUBLISH }}

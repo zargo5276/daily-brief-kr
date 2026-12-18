@@ -93,12 +93,12 @@ function checkProfile({ loaded, settings, env }) {
 function checkFeatures({ settings, loaded, openStore }) {
   const on = (condition, name, fix) => (condition ? ok(name) : off(name, fix));
   const kakaoReady = Boolean(settings.KAKAO_REST_API_KEY) && Boolean(openStore('kakao-token', {}).get().refreshToken);
-  const channels = [settings.DISCORD_WEBHOOK_URL && '디스코드', settings.SLACK_WEBHOOK_URL && '슬랙', kakaoReady && '카카오톡'].filter(Boolean);
+  const channels = [settings.DISCORD_WEBHOOK_URL && '디스코드', kakaoReady && '카카오톡'].filter(Boolean);
   const rows = [
     ok('AI 모델 소식'),
     on(settings.DATA_GO_KR_KEY && loaded.ready, '내 조건에 맞는 지원금', settings.DATA_GO_KR_KEY ? '조건 파일을 채우면 켜집니다.' : 'DATA_GO_KR_KEY를 넣으면 켜집니다.'),
     on(settings.AI === 'claude', 'AI 판정과 요약', 'AI=claude를 적으면 켜집니다.'),
-    channels.length ? ok(`알림 보내기: ${channels.join(', ')}`) : off('알림 보내기. 지금은 outbox 폴더에 글로 남깁니다.', '디스코드, 슬랙, 카카오톡 가운데 하나를 넣으면 켜집니다.'),
+    channels.length ? ok(`알림 보내기: ${channels.join(', ')}`) : off('알림 보내기. 지금은 outbox 폴더에 글로 남깁니다.', '디스코드나 카카오톡을 넣으면 켜집니다.'),
   ];
   if (settings.KAKAO_REST_API_KEY && !kakaoReady) rows.push(warn('카카오 키는 있지만 아직 로그인하지 않았습니다.', 'node src/cli.js kakao-login을 실행해 주세요.'));
   rows.push(on(settings.PUBLISH === '1', '공개 페이지 만들기', 'PUBLISH=1을 적으면 켜집니다.'));
@@ -145,7 +145,6 @@ async function checkOnline({ settings, http, claude }) {
       return bad(`${name}: ${safeReason(error)}`, error.fix || fix);
     }
   }));
-  if (settings.SLACK_WEBHOOK_URL) rows.push(off('슬랙 채널: 글을 보내지 않고는 확인할 방법이 없어 건너뜁니다.'));
   return rows;
 }
 

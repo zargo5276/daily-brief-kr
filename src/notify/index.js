@@ -10,13 +10,12 @@ import { kakao } from './kakao.js';
 import { composeAlert, composeDaily, composeList } from './messages.js';
 import { outbox, saveToOutbox } from './outbox.js';
 import { applyRecords, dailyRecords, listRecords, planNotifications } from './plan.js';
-import { slack } from './slack.js';
 import { dayLabel } from './text.js';
 
 export { planNotifications } from './plan.js';
 
 // 카카오톡을 먼저 보낸다. 막히는 일이 가장 잦아서, 그 사정을 뒤에 가는 채널의 글에 함께 적을 수 있다.
-const CHANNELS = [kakao, slack, discord];
+const CHANNELS = [kakao, discord];
 export const CHANNEL_NAMES = CHANNELS.map((channel) => channel.name);
 const STORE = 'notify';
 const EMPTY = { lastSent: null, channels: {}, notices: {} };
@@ -26,7 +25,7 @@ const sleepFor = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // 기록에는 주소 대신 지문을 적는다. 주소가 바뀌었는지만 알면 된다.
 const fingerprint = (value) => createHash('sha256').update(String(value)).digest('hex').slice(0, 16);
 
-const SECRET_SETTINGS = ['DISCORD_WEBHOOK_URL', 'SLACK_WEBHOOK_URL', 'KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET'];
+const SECRET_SETTINGS = ['DISCORD_WEBHOOK_URL', 'KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET'];
 
 function createContext(options) {
   // 설정이 환경 변수를 거치지 않고 들어와도 오류 글에서 가려지게 한다.

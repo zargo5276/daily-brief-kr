@@ -71,7 +71,7 @@ test('맞는 값은 문제로 보지 않는다', () => {
   assert.deepEqual(checkEnv({
     AI: 'claude', CLAUDE_MODEL: 'haiku', DATA_GO_KR_KEY: 'Ab+/'.repeat(20),
     DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/123/abc_DEF-1',
-    SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/T0/B0/abc', PUBLISH: '1', KAKAO_REDIRECT_URI: 'http://localhost:28474/callback',
+    PUBLISH: '1', KAKAO_REDIRECT_URI: 'http://localhost:28474/callback',
   }), []);
 });
 

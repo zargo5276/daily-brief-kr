@@ -20,14 +20,14 @@ import { emptyHistory, historyName } from './site/history.js';
 
 export const START_HOUR = 7;
 export const EXIT = Object.freeze({ ok: 0, failed: 1, setup: 2 });
-const CHANNELS = ['discord', 'slack', 'kakao'];
+const CHANNELS = ['discord', 'kakao'];
 
 export const RUN_HELP = [
   '사용법: node src/cli.js run [옵션]',
   '  (없음)                      아침 7시가 지났고 오늘 안 보냈으면 만들고 보냅니다',
   '  --force                     시각과 보낸 기록을 무시하고 다시 만들어 보냅니다',
   '  --no-send                   만들기만 하고, 보낼 글은 화면에 보여 줍니다',
-  '  --only discord|slack|kakao  한 채널로만 보냅니다',
+  '  --only discord|kakao        한 채널로만 보냅니다',
   '  --skip-ai                   이번에는 AI를 쓰지 않습니다',
 ].join('\n');
 
@@ -172,7 +172,7 @@ function notesFrom(issues) {
   if (!list.length) return [];
   const lines = list.slice(0, 4).map(({ name, reason, fix }) => `${name}: ${reason}${fix ? ` ${fix}` : ''}`);
   const more = list.length > 4 ? ` 그 밖에 ${list.length - 4}곳이 더 있습니다.` : '';
-  // 출처 하나가 막힌 것은 자세히 보는 채널(디스코드, 슬랙)에만 적는다. 카카오톡은 짧게 둔다.
+  // 출처 하나가 막힌 것은 자세히 보는 채널(디스코드)에만 적는다. 카카오톡은 짧게 둔다.
   return [{ text: `막힌 곳 ${list.length}곳. ${lines.join(' / ')}${more}`, short: `막힌 곳 ${list.length}곳: ${list.slice(0, 3).map(({ name }) => name).join(', ')}`, quiet: true }];
 }
 

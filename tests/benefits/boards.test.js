@@ -133,3 +133,17 @@ test('게시판: 기관 웹 방화벽의 차단 쪽은 알아보고 게시판 �
   assert.equal(isFirewallPage('<html><body>The request / response that are contrary to the Web firewall security policies have been blocked.</body></html>'), true);
   assert.equal(isFirewallPage('<html><body><table><tr><td>청년 월세 모집</td></tr></table></body></html>'), false);
 });
+
+test('게시판: pageUrl이 있으면 14일 안의 글이 이어지는 동안 다음 쪽을 본다', async () => {
+  const paged = { ...board, pageUrl: 'https://city.example/list.do?mid=10&page={page}' };
+  const pages = {
+    [board.url]: page([row('<a href="v?no=201">청년 월세 모집</a>', '2026-12-16')]),
+    'https://city.example/list.do?mid=10&page=2': page([row('<a href="v?no=202">청년 구직 모집</a>', '2026-12-10')]),
+    'https://city.example/list.do?mid=10&page=3': page([row('<a href="v?no=203">청년 창업 모집</a>', '2026-11-01')]),
+  };
+  const opened = [];
+  const site = { async getText(url) { opened.push(url); if (url.endsWith('/robots.txt')) throw new HttpError('없음', { status: 404 }); return pages[url] ?? '<html><body>청년 모집 본문입니다. 대상은 19~34세, 신청은 12월 28일까지입니다.</body></html>'; } };
+  await collectBoards({ config: { boards: [paged], words: config.words }, home, index, issues: createIssues(), today: TODAY, store: memory(), http: site, sleep: async () => {} });
+  assert.ok(opened.includes('https://city.example/list.do?mid=10&page=2') && opened.includes('https://city.example/list.do?mid=10&page=3'));
+  assert.ok(!opened.includes('https://city.example/list.do?mid=10&page=4'), '쪽 끝 글이 14일보다 오래되면 멈춘다');
+});

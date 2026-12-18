@@ -246,7 +246,6 @@ export async function setupView({ target, reload }) {
 
   const rows = [
     { label: '디스코드', channel: channel('discord'), items: [item('DISCORD_WEBHOOK_URL')] },
-    { label: '슬랙', channel: channel('slack'), items: [item('SLACK_WEBHOOK_URL')] },
     { label: '카카오톡', channel: channel('kakao'), items: [item('KAKAO_REST_API_KEY'), item('KAKAO_CLIENT_SECRET')] },
   ];
   const noneYet = channels.every(({ set }) => !set);

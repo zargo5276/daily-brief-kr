@@ -93,7 +93,7 @@ test('연결 확인은 읽기만 하고, 실패하면 고치는 법을 알린다
   assert.match((await post('keys/check', { key: 'DATA_GO_KR_KEY' })).json().fix, /Decoding/);
   await post('keys/save', { key: 'AI', value: 'claude' });
   assert.deepEqual((await post('keys/check', { key: 'AI' })).json(), { ok: false, result: 'rejected', text: '로그인이 풀렸습니다.', fix: '/login을 입력해 주세요.', detail: '' });
-  assert.equal((await post('keys/check', { key: 'SLACK_WEBHOOK_URL' })).status, 400);
+  assert.equal((await post('keys/check', { key: 'KAKAO_CLIENT_SECRET' })).status, 400);
   assert.ok(asked.every((url) => url.startsWith('https://api.odcloud.kr/')));
 });
 
@@ -182,10 +182,18 @@ test('시험 메시지는 누른 때에만, 화면에 보여 준 그 글로 한 
   assert.equal((await post('test', { channel: 'telegram' })).status, 400);
   assert.equal(sent.length, 1);
 
-  // 슬랙도 같은 글이다. 글이 바뀌면 화면에 보여 주는 글도 바꿔야 한다.
-  const bodies = [];
-  await sendTest({ settings: settingsWith({ SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/T00000000/B00000000/sampleSlackWebhookPart' }), channel: 'slack', openStore: memoryStores().openStore, outboxDir: tempDir(t), fetch: async (url, options) => { bodies.push(options.body); return new Response('ok'); } });
-  assert.ok(bodies[0].includes(TEST_TEXT));
+  // 카카오톡도 같은 글이다. 글이 바뀌면 화면에 보여 주는 글도 바꿔야 한다.
+  const texts = [];
+  const kakaoFetch = async (url, options) => {
+    if (String(url).includes('kauth.kakao.com')) return Response.json({ access_token: 'sample-access-token-r1', token_type: 'bearer', expires_in: 21_599 });
+    texts.push(JSON.parse(new URLSearchParams(options.body).get('template_object')).text);
+    return Response.json({ result_code: 0 });
+  };
+  const kakaoToken = { accessToken: 'sample-access-token-1', accessExpiresAt: '2099-01-01T00:00:00.000Z', refreshToken: 'sample-refresh-token-1', refreshExpiresAt: '2099-01-01T00:00:00.000Z', savedAt: '2026-01-01T00:00:00.000Z' };
+  const kakaoSettings = settingsWith({ KAKAO_REST_API_KEY: '0123456789abcdef0123456789abcdef', KAKAO_CLIENT_SECRET: 'sampleKakaoClientSecretValue' });
+  assert.deepEqual(await sendTest({ settings: kakaoSettings, channel: 'kakao', openStore: memoryStores({ 'kakao-token': kakaoToken }).openStore, outboxDir: tempDir(t), fetch: kakaoFetch }), { ok: true });
+  assert.equal(texts.length, 1);
+  assert.ok(texts[0].includes(TEST_TEXT), texts[0]);
 });
 
 test('카카오 로그인의 진행과 실패 이유를 보여 준다', async (t) => {

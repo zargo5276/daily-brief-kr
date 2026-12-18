@@ -119,10 +119,10 @@ test('묻고 나서 넣는다. 답하지 않으면 넣지 않는다', async (t) 
 
 test('다시 실행하면 보관함 암호를 새로 만들지 않고, 비운 값이 남아 있으면 알린다', async (t) => {
   const STATE_KEY = 'existing-vault-password-1234';
-  const cloud = setup(t, { env: { STATE_KEY, AI: 'claude' }, secrets: ['STATE_KEY', 'SLACK_WEBHOOK_URL', CLAUDE_SECRET], answers: ['y'] });
+  const cloud = setup(t, { env: { STATE_KEY, AI: 'claude' }, secrets: ['STATE_KEY', 'KAKAO_REST_API_KEY', CLAUDE_SECRET], answers: ['y'] });
   assert.equal(await cloud.go(), 0);
   assert.equal(cloud.sets().find(({ line }) => line.includes('STATE_KEY')).input, STATE_KEY);
-  assert.match(cloud.log.text(), /gh secret delete SLACK_WEBHOOK_URL/);
+  assert.match(cloud.log.text(), /KAKAO_REST_API_KEY: \.env에는 비어 있지만 GitHub에는 남아 있습니다\. 끄려면 gh secret delete KAKAO_REST_API_KEY --repo me\/my-daily-brief/);
   assert.ok(!cloud.calls.some(({ line }) => line.includes('setup-token')));
 });
 

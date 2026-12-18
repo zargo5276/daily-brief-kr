@@ -16,7 +16,7 @@ export const KEY_GROUPS = Object.freeze([
     about: 'Claude를 구독하고 있으면, 이 컴퓨터에 설치된 Claude Code(터미널에서 쓰는 Claude)에게 물어 지원금 글을 자세히 읽고 소식을 요약합니다. 구독의 사용량을 쓰고 따로 요금은 나가지 않습니다.',
   },
   {
-    id: 'channels', title: '메신저로 받기', keys: ['DISCORD_WEBHOOK_URL', 'SLACK_WEBHOOK_URL', 'KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET'],
+    id: 'channels', title: '메신저로 받기', keys: ['DISCORD_WEBHOOK_URL', 'KAKAO_REST_API_KEY', 'KAKAO_CLIENT_SECRET'],
     about: '하나만 넣어도 되고, 여럿을 넣으면 모두 보냅니다. 디스코드가 가장 쉽습니다. 모두 비우면 보낼 글을 outbox 폴더에 파일로 남깁니다.',
   },
   {
@@ -66,15 +66,6 @@ export const KEY_GUIDE = Object.freeze({
       '"웹후크 URL 복사"를 누르고 아래 칸에 붙여 넣습니다.',
     ],
     note: '이 주소를 아는 사람은 누구나 그 채널에 글을 쓸 수 있습니다. 남에게 보여 주지 마세요.',
-  },
-  SLACK_WEBHOOK_URL: {
-    short: '슬랙', site: '슬랙 앱 화면 열기', sample: 'hooks.slack.com이 들어 있는 긴 주소',
-    steps: [
-      '"Create New App"을 누르고 "From scratch"를 고릅니다.',
-      'Incoming Webhooks를 켭니다.',
-      '"Add New Webhook"을 누르고 글을 받을 채널을 고릅니다.',
-      '만들어진 주소를 복사해 아래 칸에 붙여 넣습니다.',
-    ],
   },
   KAKAO_REST_API_KEY: {
     short: '카카오 REST API 키', site: '카카오 개발자 사이트 열기', sample: '영문과 숫자로 된 긴 글자',

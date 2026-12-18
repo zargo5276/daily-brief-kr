@@ -44,7 +44,7 @@ function setup(t, { at = '2026-12-17T07:00+09:00', env = {}, loaded = ready, ben
 
 test('옵션 읽기', () => {
   assert.deepEqual(parseRunArgs(['--force', '--only', 'kakao']), { force: true, noSend: false, skipAi: false, only: 'kakao', help: false });
-  assert.throws(() => parseRunArgs(['--only', 'line']), /discord, slack, kakao/);
+  assert.throws(() => parseRunArgs(['--only', 'line']), /discord, kakao/);
   assert.throws(() => parseRunArgs(['--nope']));
 });
 
