@@ -1,0 +1,139 @@
+# 매일 아침 GitHub의 컴퓨터에서 소식을 만들어 보낸다. 내 컴퓨터를 꺼 두어도 된다.
+# 내 비공개 저장소에서만 돈다. 준비는 node src/cli.js cloud-setup이 한다.
+name: 매일 소식
+
+on:
+  schedule:
+    # 9시 전에 받도록 8시 23분에 시작한다. 정각에는 예약이 몰려 늦어지거나 빠지므로 어중간한 분에 둔다.
+    - cron: '23 8 * * *'
+      timezone: 'Asia/Seoul'
+    # 앞의 것이 빠지거나 실패한 날을 위한 두 번째. 이미 보냈으면 프로그램이 알아서 쉰다.
+    - cron: '47 8 * * *'
+      timezone: 'Asia/Seoul'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 무엇을 할까요
+        type: choice
+        default: test
+        options:
+          - test # 만들기만 하고 보내지 않는다
+          - test-fresh # 자료를 처음부터 새로 받아 만들고 보내지 않는다
+          - send # 오늘 아직 보내지 않았으면 보낸다
+          - send-again # 이미 보냈어도 다시 만들어 보낸다
+          - kakao # 카카오톡으로 연결 시험 한 통만 보낸다(기록은 바꾸지 않는다)
+
+# 두 실행이 겹치면 같은 소식이 두 번 가고 기록이 엇갈린다. 나중 것은 앞의 것이 끝나기를 기다린다.
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write # state 가지에 잠근 기록을 올린다
+    outputs:
+      publish: ${{ steps.public-page.outputs.ready }}
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - name: 비공개 저장소인지 확인
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)
+          if [ "$visibility" = private ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=쉬었습니다::공개 저장소에서는 매일 소식을 만들지 않습니다. 실행 기록을 누구나 볼 수 있어 나이, 지역 같은 조건이 드러날 수 있습니다. 내 비공개 저장소를 만들어 node src/cli.js cloud-setup을 실행해 주세요."
+          fi
+
+      - name: 코드 받기
+        if: steps.guard.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # 토큰은 기록을 주고받는 단계에만 준다
+
+      - name: Node.js 준비
+        if: steps.guard.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # 설치하지 못해도 소식은 나온다. AI 판정과 요약만 빠지고, 그 이유가 알림에 적힌다.
+      - name: Claude Code 설치
+        if: steps.guard.outputs.ok == 'true' && vars.AI == 'claude'
+        continue-on-error: true
+        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@stable
+
+      - name: 기록과 조건 꺼내기
+        id: pull
+        if: steps.guard.outputs.ok == 'true'
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          VAULT_TOKEN: ${{ github.token }}
+        run: node src/cli.js vault pull
+
+      - name: 만들어 보내기
+        id: run
+        if: steps.pull.outcome == 'success'
+        env:
+          MODE: ${{ inputs.mode }}
+          AI: ${{ vars.AI }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          AA_API_KEY: ${{ secrets.AA_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+          PUBLISH: ${{ vars.PUBLISH }}
+          PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          case "$MODE" in
+            test) node src/cli.js run --no-send ;;
+            test-fresh) node src/cli.js run --no-send --force ;;
+            send-again) node src/cli.js run --force ;;
+            kakao) node src/cli.js kakao-login --test ;;
+            *) node src/cli.js run ;;
+          esac
+
+      # 실행이 실패했어도 올린다. 그래야 받은 자료와 판정을 다음에 다시 쓰고, 이미 보낸 채널에 또 보내지 않는다.
+      # 기록을 꺼내지 못했으면 올리지 않는다. 빈 기록으로 지난 기록을 덮게 된다.
+      - name: 기록을 잠가 넣기
+        if: always() && steps.pull.outcome == 'success'
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          VAULT_TOKEN: ${{ github.token }}
+        run: node src/cli.js vault push
+
+      - name: 공개 페이지가 있는지 확인
+        id: public-page
+        if: steps.run.outcome == 'success' && vars.PUBLISH == '1' && inputs.mode != 'test'
+        run: if [ -f site-out/public/index.html ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+
+      # 조건과 판정 이유가 빠진 공개용만 올린다. site-out/private는 어디에도 올리지 않는다.
+      - name: 공개 페이지 넘기기
+        if: steps.public-page.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site-out/public
+          retention-days: 1
+
+  # 알림과 따로 돈다. 페이지를 올리지 못해도 소식은 이미 간 뒤다.
+  pages:
+    needs: brief
+    if: needs.brief.outputs.publish == 'true'
+    permissions:
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

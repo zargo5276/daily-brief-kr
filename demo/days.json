@@ -1,0 +1,23 @@
+{
+  "_설명": "예시 실행의 '지난 날짜'에 들어갈 자료입니다. 모두 지어낸 것입니다. daysAgo는 실행한 날에서 며칠 전인지, until의 숫자는 그날에서 며칠 뒤 마감인지입니다.",
+  "days": [
+    {
+      "daysAgo": 1,
+      "digest": ["블루타이드가 Tide 7 Mini의 이용 가격을 내렸습니다.", "새로 나온 주요 모델은 없습니다.", "오차드 AI가 교실에서 Petal을 쓰는 이야기를 소개했습니다."],
+      "models": [],
+      "news": [{ "title": "블루타이드, Tide 7 Mini 모델의 이용 가격 인하", "company": "블루타이드" }],
+      "match": 11, "check": 5,
+      "near": [{ "title": "청년 월세 한시 지원", "agency": "가온도 솔내시", "verdict": "check", "until": 3 }, { "title": "청년 구직활동 수당", "agency": "새길고용청", "verdict": "match", "until": 4 }],
+      "fresh": [{ "title": "가온도 청년 교통비 환급", "agency": "가온도", "verdict": "match", "until": 13 }]
+    },
+    {
+      "daysAgo": 5,
+      "digest": ["소래웍스가 누구나 내려받을 수 있는 Murmur 2를 공개했습니다.", "가장 최근 주요 모델은 스톤파인 Cone 3입니다.", "가격이 바뀐 모델은 없습니다."],
+      "models": [{ "name": "Murmur 2", "company": "소래웍스" }],
+      "news": [],
+      "match": 10, "check": 5,
+      "near": [{ "title": "솔내시 겨울 난방비 지원", "agency": "가온도 솔내시", "verdict": "check", "until": 2 }],
+      "fresh": []
+    }
+  ]
+}

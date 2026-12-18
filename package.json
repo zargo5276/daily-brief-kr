@@ -1,0 +1,16 @@
+{
+  "name": "daily-brief-kr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 모델 소식과 조건에 맞는 정부 지원금을 매일 아침 알려 주는 브리핑 봇",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node src/cli.js demo",
+    "start": "node src/cli.js open",
+    "brief": "node src/cli.js run",
+    "doctor": "node src/cli.js doctor",
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}

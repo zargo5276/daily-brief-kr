@@ -1,0 +1,65 @@
+# 공개 페이지의 "지금 소식 받기"(선택). Supabase의 서버 함수가 부르고, 만든 소식을 그 함수에 돌려준다.
+# 내 비공개 저장소에서만 돈다. 준비하는 법은 supabase/README.md에 있다.
+name: 지금 소식
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: 요청 번호 (페이지가 넣습니다. 손으로 누르지 않습니다)
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write # 서버 함수에 "이 저장소의 이 실행"임을 보이는 신분증을 받는다. 저장소에 쓰는 권한은 없다
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - name: 비공개 저장소인지 확인
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)
+          if [ "$visibility" = private ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=쉬었습니다::공개 저장소에서는 만들지 않습니다. 내 비공개 저장소에서 쓰는 기능입니다. supabase/README.md를 봐 주세요."
+          fi
+
+      - name: 코드 받기
+        if: steps.guard.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js 준비
+        if: steps.guard.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # 설치하지 못해도 규칙으로 세 줄을 만든다.
+      - name: Claude Code 설치
+        if: steps.guard.outputs.ok == 'true' && vars.AI == 'claude'
+        continue-on-error: true
+        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@stable
+
+      # 내 조건, 지원금 키, 기록 보관함의 암호는 주지 않는다. 이 일에 필요하지 않다.
+      - name: 만들어 돌려주기
+        if: steps.guard.outputs.ok == 'true'
+        env:
+          LIVE_ID: ${{ inputs.id }}
+          AI: ${{ vars.AI }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: node src/cli.js live

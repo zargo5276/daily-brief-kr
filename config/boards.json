@@ -1,0 +1,30 @@
+{
+  "_설명": [
+    "시·도청과 시·군·구청의 고시공고 게시판입니다. 사는 곳이 region과 같을 때만 읽습니다.",
+    "다른 곳을 더하려면 아래 한 묶음을 복사해 고칩니다. 목록이 <table>로 된 게시판이면 대개 url과 region만 바꿔도 읽힙니다.",
+    "id: 겹치지 않는 영어 이름. name: 화면에 보일 이름. agency: 기관 이름.",
+    "region: 시·도의 정식 이름과 시·군·구. 시·도청 게시판이면 sigungu를 비웁니다.",
+    "columns: 표의 제목 줄에서 찾을 칸 이름. 비우면 '제목', '등록일' 같은 글자로 찾습니다.",
+    "linkTemplate: 제목을 누르면 자바스크립트로 열리는 게시판에서 글 주소를 만드는 틀. {id} 자리에 글 번호가 들어갑니다. 만들 수 없으면 비웁니다. 그때는 목록 주소로 이어집니다.",
+    "include, exclude: 이 게시판에만 더할 넣는 말과 빼는 말. 공통으로 쓰는 말은 맨 아래 words에 있습니다."
+  ],
+  "boards": [
+    { "id": "suwon", "name": "수원시 고시공고", "agency": "경기도 수원시", "region": { "sido": "경기도", "sigungu": "수원시" }, "url": "https://www.suwon.go.kr/web/saeallOfr/BD_ofrList.do", "columns": { "title": "제목", "date": "게재(공고)일자", "dept": "담당부서" }, "linkTemplate": null },
+    { "id": "gb", "name": "경상북도 고시공고", "agency": "경상북도", "region": { "sido": "경상북도", "sigungu": "" }, "url": "https://www.gb.go.kr/page/10109/67.do", "columns": { "title": "제목", "date": "등록일", "dept": "부서명" }, "linkTemplate": null },
+    { "id": "gbgs", "name": "경산시 고시공고", "agency": "경상북도 경산시", "region": { "sido": "경상북도", "sigungu": "경산시" }, "url": "https://www.gbgs.go.kr/open_content/ko/page.do?mnu_uid=2160", "columns": { "title": "제목", "date": "작성일", "dept": "작성자" }, "linkTemplate": null },
+    { "id": "gumi", "name": "구미시 고시공고", "agency": "경상북도 구미시", "region": { "sido": "경상북도", "sigungu": "구미시" }, "url": "https://www.gumi.go.kr/portal/saeol/gosi/list.do?seCode=01&mid=0401040000", "columns": { "title": "제목", "date": "등록일", "dept": "담당부서" }, "linkTemplate": null },
+    { "id": "jeonju", "name": "전주시 고시공고", "agency": "전북특별자치도 전주시", "region": { "sido": "전북특별자치도", "sigungu": "전주시" }, "url": "https://www.jeonju.go.kr/index.9is?contentUid=ff8080818990c349018b041a879f395a", "columns": { "title": "제목", "date": "작성일", "dept": "담당부서" }, "linkTemplate": null }
+  ],
+  "words": {
+    "_설명": "제목에 include의 말이 하나라도 있고 exclude의 말이 하나도 없는 글만 본문을 엽니다.",
+    "include": ["모집", "지원사업", "지원금", "지원 사업", "보조금", "신청", "접수", "참여자", "참가자", "입주자", "수강생", "교육생", "장학", "채용", "일자리", "청년", "바우처", "수당", "공모"],
+    "exclude": [
+      "공시송달", "행정처분", "과태료", "과징금", "체납", "압류", "말소", "직권", "청문",
+      "입찰", "낙찰", "용역", "제안서", "수의견적", "평가위원", "위원 모집", "위원회", "자치위원", "위원 공개모집", "위원 공모", "자문단", "후보자",
+      "결과 공고", "합격자", "선정 결과", "수상작", "입법예고", "행정예고", "열람",
+      "도시계획", "지형도면", "분묘", "수용", "보상", "감정평가", "인가", "허가", "준공",
+      "방치", "견인", "반송", "주민등록", "취소", "폐업", "담배", "이장", "통장",
+      "운영자", "위탁", "수탁", "수행기관", "보조사업자", "사업자 모집", "참여 대학", "참여 기업", "참여 업체", "참여 기관", "참여기업", "참여업체", "참여기관"
+    ]
+  }
+}

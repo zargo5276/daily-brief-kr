@@ -1,0 +1,21 @@
+/* "지금 소식 받기"를 켠 공개 페이지에만 싣는다. 첫 화면의 어두운 면(.night) 안에 놓인다. */
+.live { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--night-line); }
+.live h3 { font-size: 19px; }
+.live h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.live [data-at="say"] { margin-top: 6px; color: var(--on-night-soft); }
+.live [data-at="clock"] { margin-top: 6px; font-weight: 600; }
+.live-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.live .live-go { background: var(--on-night); border-color: var(--on-night); color: #161C2C; font-weight: 600; }
+.live .live-go:hover { background: var(--on-night-soft); border-color: var(--on-night-soft); }
+.live .live-go[aria-disabled="true"] { background: transparent; border-color: var(--night-line); color: var(--on-night-soft); cursor: default; }
+.live button.plain, .live summary { color: var(--on-night-link); }
+.live button.plain:hover { background: transparent; text-decoration-thickness: 2px; }
+.live [data-at="result"] { margin-top: 24px; }
+.live [data-at="result"] li { padding-block: 10px; font-size: 17px; }
+.live [data-at="result"] ol { margin-top: 4px; }
+.live [data-at="result"] p { margin-top: 6px; }
+.live details { margin-top: 4px; }
+.live details ul + ul { margin-top: 12px; border-top: 1px solid var(--night-line); }
+.live details li > :first-child { font-weight: 600; }
+.live details li .muted { display: block; }
+.live [data-at="note"] { margin-top: 8px; }

@@ -1,0 +1,31 @@
+# 공개 페이지를 GitHub Pages에 올린다(선택). 매일 소식(daily.yml)이 만든 site-out/public을 이어받는다.
+#
+# 켜는 법
+#   1. 저장소의 Settings > Pages에서 Source를 GitHub Actions로 고른다.
+#   2. .env에 PUBLISH=1과 PAGES_BASE_URL을 적고 node src/cli.js cloud-setup을 다시 실행한다.
+#
+# 비공개 저장소의 Pages는 GitHub Pro 같은 유료 요금제에서만 켤 수 있다. 저장소가 비공개여도 올린 페이지는 누구나 볼 수 있다.
+name: 공개 페이지
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: 올리기
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,15 @@
+{
+  "_설명": "AI 회사의 공식 소식 주소. kind는 rss(RSS와 Atom) 또는 anthropic(소식 페이지). enabled를 false로 두면 읽지 않는다. onlyModels가 true이면 모델 이름이나 출시를 말하는 글만 남긴다. skipLinks의 글자가 주소에 들어 있으면 뺀다.",
+  "days": 3,
+  "feeds": [
+    { "name": "Anthropic 소식", "company": "anthropic", "kind": "anthropic", "url": "https://www.anthropic.com/news", "enabled": true },
+    { "name": "OpenAI 소식", "company": "openai", "kind": "rss", "url": "https://openai.com/news/rss.xml", "skipLinks": ["/customer-stories/"], "enabled": true },
+    { "name": "Google AI 블로그", "company": "google", "kind": "rss", "url": "https://blog.google/innovation-and-ai/technology/ai/rss/", "enabled": true },
+    { "name": "Google DeepMind 블로그", "company": "google", "kind": "rss", "url": "https://deepmind.google/blog/rss.xml", "enabled": true },
+    { "name": "Mistral 소식", "company": "mistral", "kind": "rss", "url": "https://mistral.ai/news/rss", "enabled": true },
+    { "name": "Qwen 연구 소식", "company": "qwen", "kind": "rss", "url": "https://qwen.ai/research/rss", "enabled": true },
+    { "name": "Meta 소식", "company": "meta", "kind": "rss", "url": "https://about.fb.com/news/feed/", "onlyModels": true, "enabled": true },
+    { "name": "Claude API 변경 사항", "company": "anthropic", "kind": "rss", "url": "https://platform.claude.com/docs/en/release-notes/feed.xml", "enabled": false },
+    { "name": "OpenAI 개발자 문서", "company": "openai", "kind": "rss", "url": "https://developers.openai.com/rss.xml", "enabled": false }
+  ]
+}

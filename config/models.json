@@ -1,0 +1,60 @@
+{
+  "_설명": "AI 소식에 나오는 회사, 점수, 용도의 목록. 고친 뒤 다시 실행하면 바로 쓰인다. 자세한 설명은 src/models/README.md에 있다.",
+  "companies": [
+    { "key": "anthropic", "name": "Anthropic", "tier": "main", "prefixes": ["anthropic/"], "app": { "name": "Claude", "url": "https://claude.ai" } },
+    { "key": "openai", "name": "OpenAI", "tier": "main", "prefixes": ["openai/"], "app": { "name": "ChatGPT", "url": "https://chatgpt.com" } },
+    { "key": "google", "name": "Google", "tier": "main", "prefixes": ["google/"], "app": { "name": "Gemini", "url": "https://gemini.google.com" } },
+    { "key": "meta", "name": "Meta", "tier": "other", "prefixes": ["meta/", "meta-llama/"], "app": { "name": "Meta AI", "url": "https://www.meta.ai" } },
+    { "key": "xai", "name": "xAI", "aliases": ["SpaceXSI", "SpaceXAI"], "tier": "other", "prefixes": ["x-ai/"], "app": { "name": "Grok", "url": "https://grok.com" } },
+    { "key": "mistral", "name": "Mistral", "aliases": ["Mistral AI"], "tier": "other", "prefixes": ["mistralai/"] },
+    { "key": "deepseek", "name": "DeepSeek", "tier": "other", "prefixes": ["deepseek/"], "app": { "name": "DeepSeek", "url": "https://chat.deepseek.com" } },
+    { "key": "qwen", "name": "Qwen", "aliases": ["Alibaba"], "tier": "other", "prefixes": ["qwen/"] },
+    { "key": "moonshot", "name": "Moonshot AI", "aliases": ["Moonshot", "MoonshotAI", "Kimi"], "tier": "other", "prefixes": ["moonshotai/"] },
+    { "key": "zai", "name": "Z.ai", "aliases": ["Z AI", "Zhipu AI", "Z.ai (Zhipu AI)"], "tier": "other", "prefixes": ["z-ai/"] },
+    { "key": "minimax", "name": "MiniMax", "tier": "other", "prefixes": ["minimax/"] }
+  ],
+  "aliases": {
+    "_설명": "자료마다 다르게 적힌 이름을 손으로 잇는 표. 왼쪽은 점수 자료에 적힌 이름, 오른쪽은 OpenRouter의 번호. 결과의 unmatched에 나온 이름을 여기에 더한다.",
+    "Gemini 3.1 Pro": "google/gemini-3.1-pro-preview",
+    "Gemini 3 Flash": "google/gemini-3-flash-preview"
+  },
+  "specialized": {
+    "_설명": "이름에 이 낱말이 든 모델은 특정 분야용이거나 쓰는 사람이 정해져 있어, 최고·가성비·용도별 추천의 후보에서 뺀다.",
+    "words": ["cyber", "legal", "guard", "safeguard", "codex", "coder", "code", "vision-exp", "customtools", "multi-agent", "contributor", "mythos", "chat-latest", "moderation"]
+  },
+  "scores": {
+    "overall": { "label": "종합", "explain": "여러 시험을 합친 점수" },
+    "benchmarks": [
+      { "key": "reasoning", "label": "추론", "name": "GPQA Diamond", "explain": "대학원 수준 과학 문제", "public": true, "file": "gpqa_diamond.csv", "column": "Best score (across scorers)", "mentions": ["GPQA"] },
+      { "key": "coding", "label": "코딩", "name": "MirrorCode", "explain": "원본 코드를 보지 않고 프로그램을 똑같이 다시 만드는 일. 문제 수가 적어 오차가 10점 안팎", "public": true, "file": "mirrorcode.csv", "column": "Best score (across scorers)", "mentions": ["MirrorCode"] },
+      { "key": "cursor", "label": "코딩(Cursor)", "name": "CursorBench", "explain": "실제 코드 작업. Cursor가 잰 값을 Epoch AI가 모은 것", "public": false, "file": "cursorbench_external.csv", "column": "Score", "mentions": ["CursorBench"] },
+      { "key": "knowledge", "label": "지식", "name": "SimpleQA Verified", "explain": "짧은 사실 질문에 바르게 답하는 정도", "public": true, "file": "simpleqa_verified.csv", "column": "Best score (across scorers)", "mentions": ["SimpleQA Verified"] }
+    ]
+  },
+  "limits": {
+    "_설명": "peerGap: 종합 점수(Epoch)가 1위보다 이만큼 안쪽이면 '그 밖의 회사'의 모델도 큰 모델로 친다. valueGap, valueRatio: 가성비 후보가 1위에 얼마나 가까워야 하는지. candidateDays: 나온 지 이 날수가 지난 모델은 후보에서 뺀다. upcomingEveryDays: 출시 예정 웹 검색을 며칠에 한 번 할지.",
+    "peerGap": 7,
+    "valueGap": 10,
+    "valueRatio": 0.8,
+    "candidateDays": 270,
+    "newWithinDays": 30,
+    "minPriceChange": 0.05,
+    "selfReportPostsPerDay": 3,
+    "upcomingEveryDays": 1
+  },
+  "monthly": { "_설명": "한 달 어림값의 전제", "perDay": 20, "days": 30, "inputTokens": 1000, "outputTokens": 500, "cheapBelow": 2, "midBelow": 10 },
+  "tasks": [
+    { "key": "daily", "label": "일상 질문", "desc": "궁금한 것, 아이디어", "kind": "text", "rule": "cheap" },
+    { "key": "writing", "label": "글쓰기", "desc": "보고서, 자기소개서, 이메일", "kind": "text", "rule": "overall" },
+    { "key": "summary", "label": "요약·번역", "desc": "긴 글 줄이기, 다른 말로 옮기기", "kind": "text", "rule": "cheap" },
+    { "key": "image", "label": "이미지 생성", "desc": "그림, 포스터, 사진 고치기", "kind": "image", "rule": "newest" },
+    { "key": "study", "label": "공부", "desc": "수학, 과학, 어려운 개념", "kind": "text", "rule": "reasoning" },
+    { "key": "research", "label": "자료 조사", "desc": "사실 확인, 출처 찾기", "kind": "text", "rule": "knowledge" },
+    { "key": "coding", "label": "코딩", "desc": "프로그램 만들기와 고치기", "kind": "text", "rule": "coding" }
+  ],
+  "sites": {
+    "_설명": "출시 예정 소식의 근거로 받아들이는 사이트. 하위 주소도 된다. 여기에 없는 사이트의 글은 버린다.",
+    "official": ["anthropic.com", "claude.com", "openai.com", "blog.google", "deepmind.google", "ai.google.dev", "googleblog.com", "ai.meta.com", "about.fb.com", "llama.com", "x.ai", "spacexsi.com", "mistral.ai", "deepseek.com", "qwen.ai", "moonshot.ai", "kimi.com", "z.ai", "minimax.io"],
+    "press": ["reuters.com", "bloomberg.com", "theinformation.com", "theverge.com", "techcrunch.com", "cnbc.com", "wsj.com", "ft.com", "apnews.com", "nytimes.com", "wired.com", "arstechnica.com", "axios.com", "yna.co.kr", "zdnet.co.kr", "etnews.com"]
+  }
+}

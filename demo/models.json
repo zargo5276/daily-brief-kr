@@ -1,0 +1,50 @@
+{
+  "_설명": "예시 실행에 쓰는 자료. 회사, 모델, 값, 점수, 소식은 모두 지어낸 것이고 실제와 상관없다. daysAgo는 실행한 날에서 며칠 전인지다.",
+  "krwPerUsd": 1300,
+  "companies": [
+    { "key": "haneul", "name": "하늘랩", "tier": "main", "prefixes": ["haneul/"] },
+    { "key": "bluetide", "name": "블루타이드", "tier": "main", "prefixes": ["bluetide/"] },
+    { "key": "orchard", "name": "오차드 AI", "tier": "main", "prefixes": ["orchard/"] },
+    { "key": "stonepine", "name": "스톤파인", "tier": "other", "prefixes": ["stonepine/"] },
+    { "key": "sorae", "name": "소래웍스", "tier": "other", "prefixes": ["sorae/"] }
+  ],
+  "sites": { "official": ["haneul.example", "bluetide.example", "orchard.example", "stonepine.example", "sorae.example"], "press": ["news.example"] },
+  "models": [
+    { "id": "haneul/narae-4-grand", "name": "Narae 4 Grand", "daysAgo": 0, "isNew": true, "input": 6, "output": 30, "context": 1000000, "scores": { "overall": 171.2, "reasoning": 94.1, "coding": 63.5, "knowledge": 78.2 } },
+    { "id": "haneul/narae-4-light", "name": "Narae 4 Light", "daysAgo": 0, "isNew": true, "input": 0.5, "output": 2.5, "context": 400000, "scores": { "overall": 163.8, "reasoning": 90.4, "coding": 52.7, "knowledge": 55.9 } },
+    { "id": "haneul/narae-3-grand", "name": "Narae 3 Grand", "daysAgo": 96, "input": 8, "output": 36, "context": 400000, "scores": { "overall": 164.5, "reasoning": 91.8, "coding": 54.2, "knowledge": 70.3 } },
+    { "id": "bluetide/tide-7", "name": "Tide 7", "daysAgo": 23, "input": 5, "output": 25, "context": 1000000, "scores": { "overall": 169.9, "reasoning": 95.3, "coding": 61.8, "knowledge": 74.6 } },
+    { "id": "bluetide/tide-7-mini", "name": "Tide 7 Mini", "daysAgo": 23, "input": 0.8, "output": 3.2, "before": [1, 4], "context": 1000000, "scores": { "overall": 164.1, "reasoning": 91.5, "coding": 55.1, "knowledge": 58.8 } },
+    { "id": "bluetide/tide-6", "name": "Tide 6", "daysAgo": 150, "input": 6, "output": 28, "context": 500000, "scores": { "overall": 160.7, "reasoning": 89.2, "coding": 47.3, "knowledge": 66.1 } },
+    { "id": "orchard/petal-5-pro", "name": "Petal 5 Pro", "daysAgo": 41, "input": 3, "output": 14, "context": 2000000, "scores": { "overall": 168.4, "reasoning": 93.7, "coding": 57.6, "knowledge": 81.4 } },
+    { "id": "orchard/petal-5-swift", "name": "Petal 5 Swift", "daysAgo": 41, "input": 0.2, "output": 1.2, "context": 1000000, "scores": { "overall": 160.2, "reasoning": 88.6, "coding": 46.9, "knowledge": 49.5 } },
+    { "id": "stonepine/cone-3", "name": "Cone 3", "daysAgo": 12, "input": 1.1, "output": 4.4, "open": true, "context": 256000, "scores": { "overall": 165.3, "reasoning": 92.2, "knowledge": 57.7 } },
+    { "id": "sorae/murmur-2", "name": "Murmur 2", "daysAgo": 5, "input": 0.3, "output": 0.9, "open": true, "context": 128000, "scores": { "overall": 154.6, "reasoning": 84.9 } },
+    { "id": "haneul/narae-canvas-2", "name": "Narae Canvas 2", "kind": "image", "daysAgo": 30, "input": 5, "output": 5 },
+    { "id": "orchard/petal-brush-3", "name": "Petal Brush 3", "kind": "image", "daysAgo": 9, "input": 2, "output": 8 },
+    { "id": "bluetide/tide-sketch-1", "name": "Tide Sketch 1", "kind": "image", "daysAgo": 70, "input": 4, "output": 4 }
+  ],
+  "news": [
+    { "company": "haneul", "daysAgo": 0, "title": "Introducing the Narae 4 model family", "summary": "Narae 4 Grand and Narae 4 Light are available today to all users.", "url": "https://haneul.example/news/narae-4", "titleKo": "하늘랩, Narae 4 Grand와 Narae 4 Light를 모든 사용자에게 공개", "short": "Narae 4 공개", "importance": 3 },
+    { "company": "bluetide", "daysAgo": 1, "title": "Tide 7 Mini model is now cheaper", "summary": "We are lowering the API price of Tide 7 Mini.", "url": "https://bluetide.example/news/tide-7-mini-price", "titleKo": "블루타이드, Tide 7 Mini 모델의 이용 가격 인하", "short": "Tide 7 Mini 가격 인하", "importance": 2 },
+    { "company": "orchard", "daysAgo": 2, "title": "How teachers use Petal models in class", "summary": "Stories from schools using our reasoning model.", "url": "https://orchard.example/blog/petal-class", "titleKo": "교실에서 Petal 모델을 쓰는 교사들의 이야기", "short": "Petal 교실 활용 사례", "importance": 1 }
+  ],
+  "upcoming": [
+    { "company": "오차드 AI", "name": "Petal 6", "when": "다음 달", "change": "긴 문서를 한 번에 읽는 양이 늘어납니다.", "url": "https://orchard.example/blog/petal-6-preview", "daysAgo": 4, "page": "A first look at Petal 6" },
+    { "company": "블루타이드", "name": "Tide 8", "when": "내년 상반기", "change": "음성 대화를 함께 지원합니다.", "url": "https://news.example/tech/tide-8", "daysAgo": 9, "page": "Bluetide is preparing Tide 8" }
+  ],
+  "recommend": [
+    { "key": "daily", "picks": [{ "name": "Petal 5 Swift", "reason": "값이 싸고 묻는 말에 답하기에 모자람이 없습니다." }, { "name": "Narae 4 Light", "reason": "새로 나온 모델이고 부담 없이 자주 쓸 수 있습니다." }, { "name": "Tide 7 Mini", "reason": "싼 모델 가운데 종합 점수가 높습니다." }] },
+    { "key": "writing", "picks": [{ "name": "Narae 4 Grand", "reason": "종합 점수가 가장 높아 긴 글을 맡기기 좋습니다." }, { "name": "Tide 7", "reason": "종합 점수가 앞선 모델이라 글을 다듬기에 좋습니다." }, { "name": "Petal 5 Pro", "reason": "아는 것이 많아 내용을 채우는 데 도움이 됩니다." }] },
+    { "key": "summary", "picks": [{ "name": "Petal 5 Swift", "reason": "값이 싸서 긴 글을 여러 번 맡겨도 부담이 적습니다." }, { "name": "Tide 7 Mini", "reason": "싸면서도 종합 점수가 높은 편입니다." }, { "name": "Narae 4 Light", "reason": "가장 최근에 나온 가벼운 모델입니다." }] },
+    { "key": "image", "picks": [{ "name": "Petal Brush 3", "reason": "가장 최근에 나온 그림 모델입니다." }, { "name": "Narae Canvas 2", "reason": "글 모델과 같은 회사라 함께 쓰기 쉽습니다." }, { "name": "Tide Sketch 1", "reason": "밑그림을 여러 장 그려 볼 때 쓸 만합니다." }] },
+    { "key": "study", "picks": [{ "name": "Tide 7", "reason": "어려운 과학 문제를 가장 잘 풉니다." }, { "name": "Narae 4 Grand", "reason": "어려운 문제와 설명을 함께 맡기기 좋습니다." }, { "name": "Petal 5 Pro", "reason": "개념을 물었을 때 바르게 답하는 편입니다." }] },
+    { "key": "research", "picks": [{ "name": "Petal 5 Pro", "reason": "사실을 묻는 문제에 가장 바르게 답합니다." }, { "name": "Narae 4 Grand", "reason": "사실에 강하고 긴 자료도 잘 정리합니다." }, { "name": "Tide 7", "reason": "자료를 견주어 따져 보는 일에 알맞습니다." }] },
+    { "key": "coding", "picks": [{ "name": "Narae 4 Grand", "reason": "실제 코드 작업을 가장 잘합니다." }, { "name": "Tide 7", "reason": "코드를 고치고 설명하는 데 강합니다." }, { "name": "Petal 5 Pro", "reason": "긴 코드를 한꺼번에 읽힐 때 알맞습니다." }] }
+  ],
+  "digest": [
+    "하늘랩이 Narae 4 Grand와 Narae 4 Light를 공개했습니다.",
+    "블루타이드가 Tide 7 Mini의 가격을 내렸습니다.",
+    "오차드 AI가 교실에서 Petal 모델을 쓰는 사례를 소개했습니다."
+  ]
+}

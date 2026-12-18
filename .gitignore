@@ -1,0 +1,10 @@
+# 비밀 값과 개인 조건
+.env
+profile.json
+data/
+
+# 실행하면 생기는 것
+site-out/
+outbox/
+node_modules/
+*.log

@@ -1,0 +1,43 @@
+{
+  "_설명": [
+    "판정 시험 holdout-a.json과 holdout-b.json에 쓰는 지어낸 사람 여섯 명입니다. 모양은 people.json과 같습니다.",
+    "people.json의 다섯 명과 나이, 지역, 일, 가구, 소득이 겹치지 않게 만들었습니다.",
+    "경기도 광주시의 대학 신입생은 성별과 소득을 일부러 적지 않았습니다. 모르는 조건이 '확인 필요'로 나오는지 보려는 것입니다."
+  ],
+  "포항의 20대 구직자": {
+    "birthYear": 2000, "birthMonth": 8, "gender": "남성", "regions": ["전국", "경상북도", "포항시"],
+    "status": ["청년", "구직자"], "interests": ["취업", "교육"], "exclude": [], "notes": "대학을 졸업하고 부모님 집에서 함께 살며 프로그래밍 교육과정을 듣고 있습니다. 구직급여(실업급여)는 받지 않습니다.",
+    "finder": { "sido": "경상북도", "sgg": "포항시", "marry": 1, "kids": 1, "person": ["구직자·미취업"], "home": [], "size": 3, "income": 350 },
+    "answers": { "무주택": false, "최근 전입": false }
+  },
+  "광진구의 30대 신혼 직장인": {
+    "birthYear": 1993, "birthMonth": 2, "gender": "남성", "regions": ["전국", "서울특별시", "광진구"],
+    "status": ["직장인", "신혼부부"], "interests": ["주거", "육아"], "exclude": [], "notes": "2024년에 결혼해 전세로 살고 있고 올해 5월에 첫아이가 태어났습니다. 중소기업에 다니며 고용보험에 들어 있습니다.",
+    "finder": { "sido": "서울특별시", "sgg": "광진구", "marry": 2, "kids": 2, "person": ["근로자·직장인", "출산·입양"], "home": ["무주택"], "size": 3, "income": 560 },
+    "answers": { "자녀 태어난 해": "2026", "최근 전입": false, "신혼부부": true }
+  },
+  "부산 기장군의 40대 한부모": {
+    "birthYear": 1983, "birthMonth": 6, "gender": "여성", "regions": ["전국", "부산광역시", "기장군"],
+    "status": ["한부모", "직장인"], "interests": ["돌봄", "교육", "주거"], "exclude": [], "notes": "이혼한 뒤 중학생과 초등학생 자녀를 혼자 키우며 월세로 삽니다. 한부모가족 증명서가 있고 기초생활수급자는 아닙니다.",
+    "finder": { "sido": "부산광역시", "sgg": "기장군", "marry": 0, "kids": 2, "person": ["근로자·직장인"], "home": ["무주택", "한부모·조손 가정"], "size": 3, "income": 210 },
+    "answers": { "혼인": "이혼·사별", "자녀 태어난 해": "2012, 2016", "최근 전입": false }
+  },
+  "거제의 50대 어업인": {
+    "birthYear": 1971, "birthMonth": 10, "gender": "남성", "regions": ["전국", "경상남도", "거제시"],
+    "status": ["어업인"], "interests": ["어업", "교육"], "exclude": [], "notes": "거제에서 어선을 가지고 25년째 고기를 잡습니다. 우리 집에서 배우자와 고등학생 자녀와 함께 삽니다.",
+    "finder": { "sido": "경상남도", "sgg": "거제시", "marry": 2, "kids": 2, "person": ["어업인"], "home": [], "size": 3, "income": 330 },
+    "answers": { "자녀 태어난 해": "2009", "무주택": false, "최근 전입": false, "신혼부부": false }
+  },
+  "천안의 70대 참전유공자": {
+    "birthYear": 1950, "birthMonth": 4, "gender": "남성", "regions": ["전국", "충청남도", "천안시"],
+    "status": ["어르신", "국가유공자"], "interests": ["건강", "생활"], "exclude": [], "notes": "월남전 참전유공자로 등록되어 있습니다. 우리 집에서 배우자와 둘이 살고 일은 하지 않습니다. 기초생활수급자는 아닙니다.",
+    "finder": { "sido": "충청남도", "sgg": "천안시", "marry": 2, "kids": 2, "person": ["국가보훈대상자"], "home": [], "size": 2, "income": 140 },
+    "answers": { "자녀 태어난 해": "1978, 1981", "무주택": false, "최근 전입": false, "신혼부부": false }
+  },
+  "경기도 광주시의 대학 신입생": {
+    "birthYear": 2007, "birthMonth": 2, "regions": ["전국", "경기도", "광주시"],
+    "status": ["대학생", "청년"], "interests": ["장학금", "교육"], "exclude": [], "notes": "올해 대학에 들어갔고 부모님, 동생과 함께 삽니다.",
+    "finder": { "sido": "경기도", "sgg": "광주시", "marry": 1, "kids": 1, "person": ["대학생·대학원생"], "home": [], "size": 4 },
+    "answers": { "최근 전입": false }
+  }
+}

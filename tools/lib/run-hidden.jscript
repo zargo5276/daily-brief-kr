@@ -1,0 +1,11 @@
+// Starts the daily run without opening a console window.
+// Windows Task Scheduler calls it as:
+//   wscript.exe //B //Nologo //E:JScript run-hidden.jscript <path of node.exe>
+var shell = new ActiveXObject("WScript.Shell");
+var files = new ActiveXObject("Scripting.FileSystemObject");
+var lib = files.GetParentFolderName(WScript.ScriptFullName);
+var root = files.GetParentFolderName(files.GetParentFolderName(lib));
+shell.CurrentDirectory = root;
+var command = "\"" + WScript.Arguments(0) + "\" \"" + root + "\\src\\cli.js\" schedule run";
+// 0 hides the window. true waits, so the task keeps the exit code of the run.
+WScript.Quit(shell.Run(command, 0, true));

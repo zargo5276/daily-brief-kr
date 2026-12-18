@@ -1,0 +1,103 @@
+/* 관리 화면에만 있는 모양. 색, 글꼴, 단추, 입력칸은 src/site/assets/site.css의 것을 쓴다. */
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.choices + .hint { margin-top: 8px; }
+.narrow { max-width: 200px; }
+.secret { -webkit-text-security: disc; }
+.reason { color: var(--muted); font-size: 16px; }
+[aria-disabled="true"], [aria-disabled="true"]:hover { background: var(--layer); border-color: var(--edge); color: var(--muted); cursor: progress; }
+h1:focus, h2:focus, .key-head:focus, .notice-title:focus { outline: none; }
+
+/* 다음에 할 일: 한 화면에 하나뿐인 어두운 면 */
+.next-task { margin-top: 40px; max-width: 900px; }
+.next-task h2 { font-size: clamp(24px, 3vw, 32px); margin-top: 4px; }
+.next-task p + p, .next-task h2 + p { margin-top: 10px; }
+.next-task .actions { margin-top: 20px; }
+.next-task .primary { background: #FFFFFF; border-color: #FFFFFF; color: #161C2C; }
+.next-task .primary:hover { background: #DDE3F1; }
+.next-task .plain, .next-task .plain:hover { background: transparent; border-color: transparent; color: var(--on-night-link); }
+.next-task .notice { color: var(--ink); margin-top: 16px; }
+.features { max-width: 900px; }
+.features td:nth-child(2) { white-space: nowrap; }
+
+/* 내 조건 */
+form .block { margin-top: 56px; }
+.fields { display: grid; gap: 28px; max-width: 720px; }
+.words { display: grid; gap: 8px; }
+dl.about { display: grid; gap: 12px; max-width: 720px; margin-bottom: 28px; padding: 20px 24px; background: var(--layer); border-radius: var(--r-md); }
+dl.about dt { font-weight: 600; }
+.save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 40px; padding-block: 12px; background: var(--bg); border-top: 1px solid var(--line); }
+.save-result { flex: 1 0 100%; }
+.save-result > * { max-width: 820px; }
+.save-result ul { max-height: 22vh; overflow: auto; }
+.save-bar:has(.ask) > button, .save-bar:has(.ask) > .hint { display: none; } /* 묻는 동안에는 답하는 단추만 남긴다 */
+.save-result:empty { display: none; }
+.save-result .ask, .save-result .notice { margin: 0 0 8px; }
+.ask ul { margin-top: 8px; padding-left: 1.2em; list-style: disc; }
+.ask li + li { margin-top: 4px; }
+.answers li, .marked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+
+/* 연결 설정 */
+.key { max-width: 820px; }
+.key + .key, .key + .extra { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.extra { max-width: 820px; }
+.extra .key { margin-top: 20px; }
+.key-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.guide { margin-top: 12px; display: grid; gap: 12px; }
+.steps { list-style: decimal; padding-left: 1.5em; display: grid; gap: 6px; }
+.steps li::marker { font-weight: 600; color: var(--muted); }
+.key-form { margin-top: 20px; }
+.key-body > p { margin-top: 8px; }
+.key .notice, .tester .notice { margin-top: 12px; }
+.channels { max-width: 900px; border-top: 1.5px solid var(--ink); }
+.channel { border-bottom: 1px solid var(--line); }
+.channel > summary { width: 100%; padding-block: 12px; }
+.channel .name { display: inline-block; min-width: 96px; color: var(--ink); font-size: 19px; }
+.channel-body { padding: 4px 0 28px; }
+.tester { margin-top: 20px; max-width: 820px; }
+.commands { max-width: 900px; }
+.stop { max-width: 820px; gap: 12px; }
+.stop + .hint { margin-top: 16px; max-width: 820px; }
+.ask { margin-top: 16px; max-width: 820px; padding: 20px 24px; border: 2px solid var(--link); border-radius: var(--r-md); background: var(--bg); color: var(--ink); }
+.ask .choices { margin-top: 16px; }
+.ask blockquote { margin: 12px 0 0; padding: 12px 16px; background: var(--layer); border-radius: var(--r-sm); }
+
+/* 오늘 결과 */
+.maker { margin-top: 28px; max-width: 900px; }
+.make-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.make-progress:not(:empty) { margin-top: 16px; }
+.stages { margin-block: 12px; display: grid; gap: 8px; }
+.stages [data-state="done"] { background: var(--ok-soft); color: var(--ok); }
+.stages [data-state="failed"] { background: var(--bad-soft); color: var(--bad); }
+.log { font-size: 15px; color: var(--muted); display: grid; gap: 2px; max-height: 320px; overflow: auto; white-space: pre-wrap; }
+.questions { max-width: 900px; }
+.ask-text { font-weight: 600; font-size: 19px; }
+.questions .choices { margin-top: 12px; align-items: center; }
+.news-lines { margin-top: 72px; max-width: 900px; }
+.news-lines .hint { margin-top: 16px; }
+.ai-note { margin-bottom: 20px; }
+.stages .hint { display: block; }
+.filters .choice { flex: none; }
+.filters [role="status"]:empty { display: none; }
+.tier-title { margin-bottom: 10px; }
+.tier + .fold { margin-top: 24px; }
+.fold { border-bottom: 1px solid var(--line); }
+.fold > summary { width: 100%; padding-block: 12px; font-size: 19px; }
+.fold-body { padding-bottom: 24px; }
+.inner { margin-top: 8px; padding-left: 20px; }
+.inner .fold:last-child { border-bottom: 0; }
+.inner .fold > summary { font-size: 17px; }
+.row:focus { outline-offset: 6px; }
+.message { margin: 12px 0 0; padding: 20px 24px; max-width: 720px; max-height: 480px; overflow: auto; background: var(--layer); border-radius: var(--r-md); font: inherit; font-size: 16px; white-space: pre-wrap; }
+#preview h3 { margin-top: 20px; }
+
+@media (max-width: 720px) {
+  .save-bar > .hint { display: none; } /* 작은 화면에서 칸을 가리지 않게 한다 */
+  .features thead, .commands thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .features tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 12px; }
+  .features tbody tr + tr, .commands tbody tr + tr { border-top: 1px solid var(--line); }
+  .features tbody tr > *, .commands tbody tr > * { padding: 0; border: 0 !important; }
+  .features td:last-child { grid-column: 1 / -1; color: var(--muted); }
+  .commands tr { display: grid; gap: 6px; padding-block: 14px; }
+  .next-task, .news-lines { margin-inline: -8px; }
+}

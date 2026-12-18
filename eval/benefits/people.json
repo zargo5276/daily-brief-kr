@@ -1,0 +1,33 @@
+{
+  "_설명": "판정 시험에 쓰는 지어낸 사람들입니다. profile.json과 같은 모양이라 그대로 복사해 써 볼 수 있습니다.",
+  "원주의 20대 구직자": {
+    "birthYear": 2001, "birthMonth": 5, "gender": "남성", "regions": ["전국", "강원특별자치도", "원주시"],
+    "status": ["청년", "구직자"], "interests": ["주거", "취업"], "exclude": [], "notes": "대학을 졸업하고 월세로 혼자 살며 일자리를 찾고 있습니다.",
+    "finder": { "sido": "강원특별자치도", "sgg": "원주시", "marry": 1, "kids": 1, "person": ["구직자·미취업"], "home": ["1인 가구", "무주택"], "size": 1, "income": 80 },
+    "answers": { "최근 전입": false }
+  },
+  "수원의 40대 직장인": {
+    "birthYear": 1985, "birthMonth": 9, "gender": "여성", "regions": ["전국", "경기도", "수원시"],
+    "status": ["직장인"], "interests": ["교육", "돌봄"], "exclude": [], "notes": "배우자와 초등학생 자녀 둘과 함께 우리 집에서 삽니다.",
+    "finder": { "sido": "경기도", "sgg": "수원시", "marry": 2, "kids": 2, "person": ["근로자·직장인"], "home": [], "size": 4, "income": 620 },
+    "answers": { "자녀 태어난 해": "2015, 2018", "무주택": false, "최근 전입": false, "신혼부부": false }
+  },
+  "전주의 70대 1인 가구": {
+    "birthYear": 1953, "birthMonth": 3, "gender": "여성", "regions": ["전국", "전북특별자치도", "전주시"],
+    "status": ["어르신"], "interests": ["건강", "생활"], "exclude": [], "notes": "혼자 삽니다. 자녀는 모두 독립했습니다.",
+    "finder": { "sido": "전북특별자치도", "sgg": "전주시", "marry": 0, "kids": 1, "person": [], "home": ["1인 가구"], "size": 1, "income": 60 },
+    "answers": { "혼인": "이혼·사별", "최근 전입": false }
+  },
+  "해남의 50대 농업인": {
+    "birthYear": 1968, "birthMonth": 11, "gender": "남성", "regions": ["전국", "전남광주통합특별시", "해남군"],
+    "status": ["농업인"], "interests": ["농업"], "exclude": [], "notes": "해남에서 20년 넘게 농사를 지었습니다.",
+    "finder": { "sido": "전라남도", "sgg": "해남군", "marry": 2, "kids": 1, "person": ["농업인"], "home": [], "size": 2, "income": 250 },
+    "answers": { "무주택": false, "최근 전입": false, "신혼부부": false }
+  },
+  "대구의 장애인 대학생": {
+    "birthYear": 2004, "birthMonth": 7, "gender": "여성", "regions": ["전국", "대구광역시", "달서구"],
+    "status": ["대학생"], "interests": ["장학금", "취업"], "exclude": [], "notes": "부모님과 함께 삽니다.",
+    "finder": { "sido": "대구광역시", "sgg": "달서구", "marry": 1, "kids": 1, "person": ["대학생·대학원생", "장애인"], "home": [], "size": 3, "income": 300 },
+    "answers": { "최근 전입": false }
+  }
+}

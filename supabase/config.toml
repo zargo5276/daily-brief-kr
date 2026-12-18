@@ -1,0 +1,5 @@
+# Supabase CLI로 서버 함수를 올릴 때만 쓴다. 대시보드에서 붙여 넣으면 필요 없다.
+[functions.live]
+entrypoint = "./functions/live/index.js"
+# 로그인 확인은 함수 안에서 한다. 부르는 쪽이 둘(로그인한 사람, GitHub의 실행)이라 확인하는 방법이 다르다.
+verify_jwt = false
